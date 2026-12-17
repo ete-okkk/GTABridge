@@ -299,6 +299,11 @@ namespace GTABridge
             sb.Append(':');
             AppendCommands(sb, state.Commands);
 
+            sb.Append(',');
+            AppendString(sb, "panels");
+            sb.Append(':');
+            AppendPanels(sb, state.Panels);
+
             sb.Append('}');
             return sb.ToString();
         }
@@ -421,6 +426,40 @@ namespace GTABridge
                 AppendProperty(sb, "summary", command.Summary ?? string.Empty);
                 AppendProperty(sb, "mutation", command.Mutation);
                 sb.Append('}');
+            }
+            sb.Append(']');
+        }
+
+        private static void AppendPanels(StringBuilder sb, DevConsolePanelState[] panels)
+        {
+            if (panels == null || panels.Length == 0)
+            {
+                sb.Append("[]");
+                return;
+            }
+
+            sb.Append('[');
+            for (int i = 0; i < panels.Length; i++)
+            {
+                if (i > 0)
+                    sb.Append(',');
+                DevConsolePanelState panel = panels[i];
+                if (panel == null)
+                {
+                    sb.Append("null");
+                    continue;
+                }
+                AppendFirst(sb, "id", panel.Id ?? string.Empty);
+                AppendProperty(sb, "title", panel.Title ?? string.Empty);
+                sb.Append(",\"lines\":[");
+                string[] lines = panel.Lines ?? new string[0];
+                for (int line = 0; line < lines.Length; line++)
+                {
+                    if (line > 0)
+                        sb.Append(',');
+                    AppendString(sb, lines[line] ?? string.Empty);
+                }
+                sb.Append("]}");
             }
             sb.Append(']');
         }

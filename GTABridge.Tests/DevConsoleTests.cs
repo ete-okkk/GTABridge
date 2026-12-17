@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -429,6 +430,66 @@ namespace GTABridge.Tests
             {
                 DevConsoleCommandRegistry.Clear();
                 DevConsoleCommandRegistry.EnsureBuiltins();
+            }
+        }
+
+        [Fact]
+        public void PanelRegistryValidatesSnapshotsAndStateEncodesPanels()
+        {
+            DevConsolePanelRegistry.Clear();
+            try
+            {
+                Assert.True(DevConsole.RegisterPanel("probe", "status", "Probe Panel",
+                    delegate { return "line one\nline two"; }));
+                Assert.False(DevConsole.RegisterPanel("probe", "status", "Duplicate",
+                    delegate { return "x"; }));
+                Assert.False(DevConsole.RegisterPanel("bad name", "x", "Title", delegate { return ""; }));
+                Assert.False(DevConsole.RegisterPanel("probe", "no-content", "Title", null));
+                Assert.True(DevConsole.RegisterPanel("probe", "boom", "Boom",
+                    delegate { throw new InvalidOperationException("kaboom"); }));
+                Assert.True(DevConsole.RegisterPanel(null, "long", null, delegate
+                {
+                    var sb = new StringBuilder();
+                    for (int i = 1; i <= DevConsolePanelRegistry.MaxLines + 5; i++)
+                    {
+                        if (i > 1) sb.Append('\n');
+                        sb.Append("line ").Append(i);
+                    }
+                    return sb.ToString();
+                }));
+
+                DevConsolePanelState[] panels = DevConsolePanelRegistry.Snapshot();
+                Assert.Equal(3, panels.Length);
+                Assert.Equal(new[] { "long", "probe.boom", "probe.status" },
+                    panels.Select(p => p.Id).ToArray());
+
+                DevConsolePanelState status = panels.First(p => p.Id == "probe.status");
+                Assert.Equal("Probe Panel", status.Title);
+                Assert.Equal(new[] { "line one", "line two" }, status.Lines);
+
+                DevConsolePanelState boom = panels.First(p => p.Id == "probe.boom");
+                Assert.StartsWith("panel error: kaboom", boom.Lines[0]);
+
+                DevConsolePanelState longPanel = panels.First(p => p.Id == "long");
+                Assert.Equal("long", longPanel.Title);
+                Assert.Equal(DevConsolePanelRegistry.MaxLines, longPanel.Lines.Length);
+                Assert.StartsWith("... (", longPanel.Lines[DevConsolePanelRegistry.MaxLines - 1]);
+
+                string state = DevConsoleProtocol.EncodeState(9, new DevConsoleStateSnapshot
+                {
+                    GameState = "Running",
+                    Panels = panels,
+                    Plugins = new DevConsolePluginState[0]
+                });
+                Assert.Contains("\"panels\":[{\"id\":\"long\",\"title\":\"long\",\"lines\":[\"line 1\",\"line 2\"", state);
+                Assert.Contains("{\"id\":\"probe.status\",\"title\":\"Probe Panel\",\"lines\":[\"line one\",\"line two\"]}", state);
+
+                string empty = DevConsoleProtocol.EncodeState(10, new DevConsoleStateSnapshot());
+                Assert.Contains("\"panels\":[]", empty);
+            }
+            finally
+            {
+                DevConsolePanelRegistry.Clear();
             }
         }
 

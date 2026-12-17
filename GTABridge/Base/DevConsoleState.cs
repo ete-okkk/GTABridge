@@ -18,6 +18,7 @@ namespace GTABridge
         public DevConsolePluginState[] Plugins;
         public DevConsolePluginsSummary PluginsSummary;
         public DevConsoleCommandState[] Commands;
+        public DevConsolePanelState[] Panels;
     }
 
     internal sealed class DevConsolePlayerState
@@ -204,11 +205,13 @@ namespace GTABridge
                     summary.Errors += plugin.Errors;
                 }
                 snapshot.PluginsSummary = summary;
+                snapshot.Panels = DevConsolePanelRegistry.Snapshot();
             }
             catch
             {
                 snapshot.Plugins = new DevConsolePluginState[0];
                 snapshot.PluginsSummary = new DevConsolePluginsSummary();
+                snapshot.Panels = new DevConsolePanelState[0];
             }
         }
     }

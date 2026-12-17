@@ -79,6 +79,7 @@ namespace GTABridge.DevConsole
             BuildDashboard();
             BuildEvents();
             BuildPlugins();
+            BuildPanels();
             BuildEntities();
             BuildCommands();
             BuildInspector();
@@ -87,6 +88,7 @@ namespace GTABridge.DevConsole
             _content.Add(_dashboardView);
             _content.Add(_eventsView);
             _content.Add(_pluginsView);
+            _content.Add(_panelsView);
             _content.Add(_entitiesView);
             _content.Add(_commandsView);
             _content.Add(_inspectorView);
@@ -1418,6 +1420,7 @@ namespace GTABridge.DevConsole
             add("  Dashboard   estado de la sesion, jugador, plugins y metricas", UiTone.Default);
             add("  Eventos     feed en vivo con filtros, pausa y detalle", UiTone.Default);
             add("  Plugins     plugins cargados, eventos/errores y metricas", UiTone.Default);
+            add("  Paneles     paneles de solo lectura aportados por plugins (DevConsole.RegisterPanel)", UiTone.Default);
             add("  Entidades   inspector read-only: jugador, nearest ped/car/object, handles", UiTone.Default);
             add("  Comandos    REPL con historial, Tab de autocompletado y ayuda", UiTone.Default);
             add("  Inspector   sesion, estado, env, hooks y snapshot", UiTone.Default);

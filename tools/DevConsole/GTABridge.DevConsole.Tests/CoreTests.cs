@@ -101,6 +101,17 @@ namespace GTABridge.DevConsole.Tests
             Assert.Equal("mymod.status", withCommands.Commands[0].Name);
             Assert.Equal("Show status", withCommands.Commands[0].Summary);
             Assert.True(withCommands.Commands[0].Mutation);
+            Assert.Empty(withCommands.Panels);
+
+            string panelState = stateLine.Replace("\"pluginsSummary\":{\"count\":1,\"events\":128,\"errors\":0}}",
+                "\"pluginsSummary\":{\"count\":1,\"events\":128,\"errors\":0}," +
+                "\"panels\":[{\"id\":\"mymod.status\",\"title\":\"MiMod\",\"lines\":[\"line one\",\"line two\"]}]}");
+            Assert.True(DevConsoleParser.TryParse(panelState, out message, out error));
+            var withPanels = Assert.IsType<StateMessage>(message);
+            Assert.Single(withPanels.Panels);
+            Assert.Equal("mymod.status", withPanels.Panels[0].Id);
+            Assert.Equal("MiMod", withPanels.Panels[0].Title);
+            Assert.Equal(new[] { "line one", "line two" }, withPanels.Panels[0].Lines);
 
             string emptyState = "{\"type\":\"state\",\"seq\":1,\"uptimeMs\":0,\"gameState\":\"Menu\"," +
                 "\"fps\":0,\"frameMs\":0,\"player\":null,\"world\":null,\"mission\":null," +
@@ -168,9 +179,30 @@ namespace GTABridge.DevConsole.Tests
         }
     }
 
-    public class HistoryTests
+    public class PipeNamingTests
     {
-        private static LogMessage Log(long seq, string level, string source, string message)
+        [Fact]
+        public void PipeDiscoveryAndClientKeepTheFullProtocolName()
+        {
+            int pid;
+            Assert.True(PipeDiscovery.TryGetPid("GTABridge.DevConsole.1234", out pid));
+            Assert.Equal(1234, pid);
+            Assert.True(PipeDiscovery.TryGetPid(@"\\.\pipe\GTABridge.DevConsole.99", out pid));
+            Assert.Equal(99, pid);
+            Assert.False(PipeDiscovery.TryGetPid("GTABridge.DevConsole.abc", out pid));
+            Assert.False(PipeDiscovery.TryGetPid("other", out pid));
+
+            Assert.Equal("GTABridge.DevConsole.1234",
+                DevConsoleClient.NormalizePipeName(@"\\.\pipe\GTABridge.DevConsole.1234"));
+            Assert.Equal("GTABridge.DevConsole.1234",
+                DevConsoleClient.NormalizePipeName("GTABridge.DevConsole.1234"));
+            Assert.Equal("GTABridge.DevConsole.Test.abc",
+                DevConsoleClient.NormalizePipeName("GTABridge.DevConsole.Test.abc"));
+        }
+    }
+
+    public class HistoryTests
+    {        private static LogMessage Log(long seq, string level, string source, string message)
         {
             return new LogMessage(seq) { Time = "14:32:10.120", Level = level, Source = source, Message = message };
         }
@@ -613,7 +645,7 @@ namespace GTABridge.DevConsole.Tests
                 var data = new SessionExportData
                 {
                     Hello = new HelloMessage { SessionId = "sess42", Pid = 1234, SdkVersion = "1.6.0", GameVersion = "VC 1.0 EN", StartedUtc = "2026-12-16T10:00:00.000Z", Capabilities = new[] { "log", "state" }, StateHz = 4, RingCapacity = 512 },
-                    State = new StateMessage(2) { UptimeMs = 1000, GameState = "Running", Fps = 60, FrameMs = 16, Player = new PlayerState { Health = 100, Money = 400, Weapon = "M4" }, World = new WorldState { Zone = "STREET3", Weather = "Clear" }, Mission = new MissionState() },
+                    State = new StateMessage(2) { UptimeMs = 1000, GameState = "Running", Fps = 60, FrameMs = 16, Player = new PlayerState { Health = 100, Money = 400, Weapon = "M4" }, World = new WorldState { Zone = "STREET3", Weather = "Clear" }, Mission = new MissionState(), Panels = new List<PanelInfo> { new PanelInfo { Id = "mymod.status", Title = "MiMod", Lines = new[] { "panel <line>" } } } },
                     Metrics = new[] { new MetricMessage(3) { Scope = "mymod", Key = "active", ValueText = "3", Unit = "peds" } },
                     Entries = history.Query(new HistoryFilter(), EventHistory.DefaultCapacity).Entries,
                     Counts = history.Counts,
@@ -631,6 +663,9 @@ namespace GTABridge.DevConsole.Tests
                 Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html);
                 Assert.DoesNotContain("<script>alert(1)</script>", html);
                 Assert.Contains("record failed &lt;x&gt;", html);
+                Assert.Contains("Paneles (1)", html);
+                Assert.Contains("mymod.status - MiMod", html);
+                Assert.Contains("panel &lt;line&gt;", html);
                 Assert.Contains("autonomo", html);
 
                 string text = SessionExport.RenderText(data);
@@ -639,6 +674,8 @@ namespace GTABridge.DevConsole.Tests
                 Assert.Contains("missionStart", text);
                 Assert.Contains("first <script>alert(1)</script>", text);
                 Assert.Contains("Metricas (1):", text);
+                Assert.Contains("Paneles (1):", text);
+                Assert.Contains("[mymod.status] MiMod", text);
 
                 string written = SessionExport.WriteHtml(htmlPath, data);
                 Assert.Equal(Path.GetFullPath(htmlPath), written);

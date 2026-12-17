@@ -7,6 +7,24 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **GTABridge DevConsole 0.3.0 (plugin panels and multiple local instances, 2026-12-16).**
+  SDK: `DevConsole.RegisterPanel(scope, name, title, Func<string>)` (and no-scope overload)
+  registers read-only panels rendered on the game thread in the ~4 Hz state snapshot; bounded
+  to 16 panels, 40 lines and 200 chars/line, duplicate/invalid names warn and a throwing
+  renderer becomes `panel error: ...` without disturbing the game. `state` gains an optional
+  `panels` array (`id`/`title`/`lines`), additive in protocol 1. Viewer: new **Paneles**
+  section (8 sections; list + detail), export includes panels, selftest reports `panels=N`;
+  `--list` enumerates live local `GTABridge.DevConsole.<pid>` sessions and `--pid`/`--pipe`
+  select one among multiple game instances; `PipeDiscovery.TryGetPid` accepts both full and
+  short protocol names. Plugin docs now register commands/panels in the plugin constructor
+  (`PluginInit` is the base-type hook, not a per-plugin static). Tests: 421 SDK (15
+  `DevConsoleTests`) + 18 Core + 181 Studio. Evidence: `gtabridge-2026-12-16_234224.log`
+  (temporary `DevConsolePanelProbe.cs` registering `panelprobe.status`, removed afterwards;
+  `plugins: 1`, `--list` pid 12804, live selftest `sections=8 ... panels=1 export=ok ping=ok`,
+  replay `mode=replay ... panels=1 export=ok ping=none`, 54-line archive with panel lines).
+  Deliverable: `artifacts/GTABridge.DevConsole-0.3.0.zip` (35.9 MB, SHA-256
+  `074F3A642BDA24C53EA3C11FD254A3BE50C3A5C8D8A0B4CBBBE90FC51F275151`). `eval` and remote
+  cross-machine attach remain backlog (eval needs an explicit sandbox/opt-in design).
 - **GTABridge DevConsole 0.2.0 (recording/replay, export, macros, metric sparklines, 2026-12-16).**
   Viewer: `--record <archive>` saves the raw NDJSON wire transcript; `--replay <archive>` opens it
   offline read-only (`REPLAY`; commands rejected; malformed lines become warnings); `export

@@ -201,6 +201,13 @@ namespace GTABridge.DevConsole.Core.Protocol
         public bool Mutation { get; set; }
     }
 
+    public sealed class PanelInfo
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string[] Lines { get; set; } = Array.Empty<string>();
+    }
+
     public sealed class StateMessage : ProtocolMessage
     {
         public long UptimeMs { get; set; }
@@ -213,6 +220,7 @@ namespace GTABridge.DevConsole.Core.Protocol
         public List<PluginState> Plugins { get; set; } = new List<PluginState>();
         public PluginsSummary PluginsSummary { get; set; } = new PluginsSummary();
         public List<PluginCommandInfo> Commands { get; set; } = new List<PluginCommandInfo>();
+        public List<PanelInfo> Panels { get; set; } = new List<PanelInfo>();
         public override bool HasSequence => true;
 
         public StateMessage()
@@ -541,6 +549,32 @@ namespace GTABridge.DevConsole.Core.Protocol
                         Name = GetString(item, "name") ?? string.Empty,
                         Summary = GetString(item, "summary") ?? string.Empty,
                         Mutation = GetBool(item, "mutation")
+                    });
+                }
+            }
+
+            JsonElement panels;
+            if (root.TryGetProperty("panels", out panels) && panels.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement item in panels.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.Object)
+                        continue;
+                    var lines = new List<string>();
+                    JsonElement lineArray;
+                    if (item.TryGetProperty("lines", out lineArray) && lineArray.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (JsonElement line in lineArray.EnumerateArray())
+                        {
+                            if (line.ValueKind == JsonValueKind.String)
+                                lines.Add(line.GetString() ?? string.Empty);
+                        }
+                    }
+                    state.Panels.Add(new PanelInfo
+                    {
+                        Id = GetString(item, "id") ?? string.Empty,
+                        Title = GetString(item, "title") ?? string.Empty,
+                        Lines = lines.ToArray()
                     });
                 }
             }

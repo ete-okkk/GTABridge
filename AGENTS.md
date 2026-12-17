@@ -12,34 +12,36 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
-- **DevConsole 0.2.0 (2026-12-16): external interactive development terminal implemented and
-  verified in game (Phases 1-5 closed; practical Phase 6 items done; `eval`/panels/remote remain
-  optional backlog).** `GTABridge.dll` keeps `net48/x86` and zero new NuGet packages:
+- **DevConsole 0.3.0 (2026-12-16): external interactive development terminal implemented and
+  verified in game (Phases 1-5 closed; most Phase 6 backlog done; `eval`/remote only remain).**
+  `GTABridge.dll` keeps `net48/x86` and zero new NuGet packages:
   `GTABridge/Base/DevConsole*.cs` add a bounded lock-guarded ring/metric/command queue, one
   background named-pipe writer (`\\.\pipe\GTABridge.DevConsole.<pid>`, NDJSON protocol 1),
-  a guarded O(1) state collector (~4 Hz, carries `plugins` and `commands`), game-thread command
-  draining with 5 s timeout, `DevConsole` public API (`PublishMetric`, `RegisterCommand`,
-  `Event`) and builtins (`help`, `ping`, `plugins [info]`, `player`, `inspect`, `tp`/`spawn`
-  mutations requiring `confirmed=true`, `hooks`, `env`, `log tail`, `metrics`, `snapshot`).
-  Env switches: `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`, `GTABRIDGE_DEVCONSOLE_PATH`,
-  `GTABRIDGE_DEVCONSOLE_STATE=0`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`; auto launches
-  `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` detached; internal ANSI console and
-  plain log files are unchanged. Viewer (`tools/DevConsole/`: Core + Terminal.Gui 2.6.0 net10.0
-  x64 self-contained, direct `System.Text.Json 11.0.1`): Dashboard, Eventos (filters/follow/
-  detail, 10k bounded history), Plugins, Entidades (read-only inspector), Comandos (history,
-  Tab completion, F8 mutation confirmation, 5 s timeout), Inspector (`env`/`hooks`/`snapshot`),
-  Errores, F1 help, dark/light themes, `--ascii`, `--selftest`, settings in
-  `%LOCALAPPDATA%\GTABridge\DevConsole`. 0.2.0 adds `--record <archive>` and offline `--replay`
-  (`REPLAY` read-only), `export [html|text] [ruta]` + `Ctrl+E` timeline export, persistent
-  `macro`/`macros`/`run`/`@name`/`unmacro`, metric sparklines, and fixes host pipe normalization
-  (`\\.\pipe\GTABridge.DevConsole.<pid>` preserved for `--pid`/`--pipe`/discovery). 420 SDK tests
-  (14 `DevConsoleTests`) + 17 Core tests + 181 Studio tests. Evidence:
-  `gtabridge-2026-12-16_230701.log` (host pipe/connect/disconnect, live selftest
-  `mode=live events=8 state=Running export=ok ping=ok`, replay `mode=replay ... ping=none`,
-  49-line archive), `gtabridge-2026-12-16_222635.log` (`autotest PASS ... commands=14`, live
-  Dashboard with SDK 1.6.0/RUNNING), `logs/devconsole-selftest.txt`. Deliverables:
-  `artifacts/GTABridge.DevConsole-0.2.0.zip` (35.9 MB, SHA-256
-  `E2D55B98C3ED77C46CB1C00D1ADA045A3CBD53808289A643B46C39E3F2239168`),
+  a guarded O(1) state collector (~4 Hz, carries `plugins`, `commands` and `panels`),
+  game-thread command draining with 5 s timeout, `DevConsole` public API (`PublishMetric`,
+  `RegisterCommand`, `RegisterPanel`, `Event`) and builtins (`help`, `ping`, `plugins [info]`,
+  `player`, `inspect`, `tp`/`spawn` mutations requiring `confirmed=true`, `hooks`, `env`,
+  `log tail`, `metrics`, `snapshot`). Env switches: `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`,
+  `GTABRIDGE_DEVCONSOLE_PATH`, `GTABRIDGE_DEVCONSOLE_STATE=0`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`;
+  auto launches `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` detached; internal ANSI
+  console and plain log files are unchanged. Viewer (`tools/DevConsole/`: Core + Terminal.Gui
+  2.6.0 net10.0 x64 self-contained, direct `System.Text.Json 11.0.1`): Dashboard, Eventos,
+  Plugins, **Paneles** (plugin panels), Entidades, Comandos, Inspector, Errores, F1 help,
+  dark/light themes, `--ascii`, `--selftest`, settings in `%LOCALAPPDATA%\GTABridge\DevConsole`.
+  0.2.0 added `--record <archive>` / offline `--replay` (`REPLAY` read-only), `export [html|text]`
+  + `Ctrl+E`, persistent `macro`/`macros`/`run`/`@name`/`unmacro`, metric sparklines and fixed
+  host pipe normalization. 0.3.0 adds `DevConsole.RegisterPanel(scope, name, title, Func<string>)`
+  (bounded 16 panels / 40 lines x 200 chars, renderer errors -> `panel error: ...`), state
+  `panels` JSON, export support, and `--list` + `--pid`/`--pipe` for multiple local game
+  instances (`PipeDiscovery`/client keep the full `GTABridge.DevConsole.<pid>` name).
+  Tests: 421 SDK (15 `DevConsoleTests`) + 18 Core + 181 Studio. Evidence:
+  `gtabridge-2026-12-16_234224.log` (temporary `DevConsolePanelProbe.cs` with `panelprobe.status`,
+  removed afterwards; `plugins: 1`, host/connect/disconnect, `--list` pid 12804, live selftest
+  `sections=8 mode=live ... panels=1 export=ok ping=ok`, replay `mode=replay ... panels=1`,
+  `export=ok ping=none`, 54-line archive with panel lines), `gtabridge-2026-12-16_230701.log`
+  (record/replay/export), `gtabridge-2026-12-16_222635.log` (autotest commands=14, live
+  Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.3.0.zip` (35.9 MB, SHA-256
+  `074F3A642BDA24C53EA3C11FD254A3BE50C3A5C8D8A0B4CBBBE90FC51F275151`),
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`) + Setup copies; docs
   `docs/devconsole.md`; packaging/CI `pack-console.ps1`, `release.ps1`, `.github/workflows/ci.yml`
@@ -638,7 +640,7 @@ tools/Generator/          ← generates GTABridge/Generated from tools/Generator
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.4.2: Core (net8) + WinForms GUI (net8-windows) + tests
 tools/Designer/           ← GTABridge Designer 0.2.6: x86 net48 design host (Core + WinForms GUI + tests)
-tools/DevConsole/         ← GTABridge DevConsole 0.2.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests)
+tools/DevConsole/         ← GTABridge DevConsole 0.3.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target

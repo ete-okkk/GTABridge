@@ -1,4 +1,4 @@
-# GTABridge DevConsole 0.2.0
+# GTABridge DevConsole 0.3.0
 
 External interactive development terminal for a running **GTABridge** session on
 **GTA Vice City 1.0 EN**. It connects to the game through a local named pipe and shows live
@@ -19,13 +19,14 @@ Manual start / live recording / offline replay:
 ```powershell
 GTABridge.DevConsole.exe --pid <gta-vc-pid>
 GTABridge.DevConsole.exe --pipe GTABridge.DevConsole.<gta-vc-pid>
+GTABridge.DevConsole.exe --list                 # live local sessions (multiple game instances)
 GTABridge.DevConsole.exe --record C:\logs\session.ndjson --pid <gta-vc-pid>
 GTABridge.DevConsole.exe --replay C:\logs\session.ndjson
 GTABridge.DevConsole.exe                      # discovers a live session pipe
 GTABridge.DevConsole.exe --theme light --ascii
 ```
 
-Options: `--pipe <name>`, `--pid <pid>`, `--record <archivo>`, `--replay <archivo>`,
+Options: `--pipe <name>`, `--pid <pid>`, `--list`, `--record <archivo>`, `--replay <archivo>`,
 `--theme dark|light`, `--ascii`, `--unicode`, `--selftest` (cycles every section, runs a
 local export and exits), `--help`, `--version`. Theme and Unicode preference are saved in
 `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json`; CLI flags win. Macros live in
@@ -53,11 +54,11 @@ disables the host; `internal` starts the host without auto-launching the viewer.
 
 Sections: **Dashboard** (session, game/player state, activity sparkline, alerts, plugins,
 metrics with per-metric sparklines), **Eventos** (filterable feed + detail), **Plugins**
-(loaded plugins, commands, metrics, recent errors), **Entidades** (read-only `player` /
-`nearest ped|car|object` / `ped|car|object <handle>` inspector), **Comandos** (REPL with
-history, `Tab` completion, usage validation and non-modal confirmation for mutations),
-**Inspector** (session, state, `env`, `hooks`, `snapshot`), **Errores** (Eventos filtered to
-Error).
+(loaded plugins, commands, metrics, recent errors), **Paneles** (read-only panels contributed
+by plugins, with title and content), **Entidades** (read-only `player` / `nearest
+ped|car|object` / `ped|car|object <handle>` inspector), **Comandos** (REPL with history,
+`Tab` completion, usage validation and non-modal confirmation for mutations), **Inspector**
+(session, state, `env`, `hooks`, `snapshot`), **Errores** (Eventos filtered to Error).
 
 Only one viewer client is served at a time; closing it lets the host accept a reconnect and
 replay the recent ring. `--replay` opens a recorded archive offline in read-only mode (the
@@ -102,6 +103,16 @@ using GTABridge;
 [PluginInfo(Author = "you", Version = "1.0.0", Id = "MiMod")]
 public class MiMod : GTABridge.ViceCity.VCPlugin, IPlugin
 {
+    public MiMod()
+    {
+        // Register once when the loader constructs the plugin (not a static PluginInit:
+        // that hook belongs to the VCPlugin base type).
+        DevConsole.RegisterCommand("mimod", "status", "Show my mod state",
+            args => "activo; argumentos=" + string.Join(",", args));
+        DevConsole.RegisterPanel("mimod", "status", "MiMod status",
+            () => "active peds: 3\nother line");
+    }
+
     public void OnTick()
     {
         DevConsole.PublishMetric("mimod/active", 3, "peds");
@@ -110,17 +121,20 @@ public class MiMod : GTABridge.ViceCity.VCPlugin, IPlugin
 
     public void OnDraw() { }
     public void Shutdown() { }
-
-    public static void PluginInit()
-    {
-        DevConsole.RegisterCommand("mimod", "status", "Show my mod state",
-            args => "activo; argumentos=" + string.Join(",", args));
-    }
 }
 ```
 
 `DevConsole.RegisterCommand(scope, name, summary, handler)` runs on the game thread when the
 viewer sends a command; returning a string yields result lines and throwing yields `ok:false`.
+
+A plugin can also contribute a read-only panel to the viewer's **Paneles** section with
+`DevConsole.RegisterPanel(scope, name, title, renderer)` (or the no-scope overload). Call it
+once, usually in the plugin constructor.
+
+The renderer runs on the game thread while the ~4 Hz state snapshot is collected, so keep it
+cheap and non-blocking. Return `\n`-separated lines; the SDK caps panels at 16, lines at 40 and
+line length at 200 characters, and turns a throwing renderer into a `panel error: ...` line
+instead of disturbing the game. Duplicate or invalid names return `false` and log a warning.
 
 ## Protocol and build
 

@@ -25,7 +25,7 @@ namespace GTABridge.DevConsole
     {
         private static readonly string[] SectionNames =
         {
-            "Dashboard", "Eventos", "Plugins", "Entidades", "Comandos", "Inspector", "Errores"
+            "Dashboard", "Eventos", "Plugins", "Paneles", "Entidades", "Comandos", "Inspector", "Errores"
         };
 
         private enum Section
@@ -33,10 +33,11 @@ namespace GTABridge.DevConsole
             Dashboard = 0,
             Events = 1,
             Plugins = 2,
-            Entities = 3,
-            Commands = 4,
-            Inspector = 5,
-            Errors = 6
+            Panels = 3,
+            Entities = 4,
+            Commands = 5,
+            Inspector = 6,
+            Errors = 7
         }
 
         private readonly IApplication _app;
@@ -300,6 +301,7 @@ namespace GTABridge.DevConsole
                 _sidebarItems.Add(" ◆ Dashboard");
                 _sidebarItems.Add(" ▤ Eventos");
                 _sidebarItems.Add(" ◉ Plugins");
+                _sidebarItems.Add(" ▦ Paneles");
                 _sidebarItems.Add(" ⚙ Entidades");
                 _sidebarItems.Add(" ⌘ Comandos");
                 _sidebarItems.Add(" {} Inspector");
@@ -310,6 +312,7 @@ namespace GTABridge.DevConsole
                 _sidebarItems.Add(" * Dashboard");
                 _sidebarItems.Add(" > Eventos");
                 _sidebarItems.Add(" o Plugins");
+                _sidebarItems.Add(" = Paneles");
                 _sidebarItems.Add(" # Entidades");
                 _sidebarItems.Add(" $ Comandos");
                 _sidebarItems.Add(" {} Inspector");
@@ -328,6 +331,7 @@ namespace GTABridge.DevConsole
             _dashboardView.Visible = section == Section.Dashboard;
             _eventsView.Visible = section == Section.Events || section == Section.Errors;
             _pluginsView.Visible = section == Section.Plugins;
+            _panelsView.Visible = section == Section.Panels;
             _entitiesView.Visible = section == Section.Entities;
             _commandsView.Visible = section == Section.Commands;
             _inspectorView.Visible = section == Section.Inspector;
@@ -348,6 +352,9 @@ namespace GTABridge.DevConsole
                     break;
                 case Section.Plugins:
                     RefreshPlugins();
+                    break;
+                case Section.Panels:
+                    RefreshPanels();
                     break;
                 case Section.Entities:
                     RefreshEntities();
@@ -519,6 +526,7 @@ namespace GTABridge.DevConsole
                 case Section.Events:
                 case Section.Errors: RefreshEvents(); break;
                 case Section.Plugins: RefreshPlugins(); break;
+                case Section.Panels: RefreshPanels(); break;
                 case Section.Entities: RefreshEntities(); break;
                 case Section.Commands: RefreshCommandsOutput(); break;
                 case Section.Inspector: RefreshInspector(); break;
@@ -576,6 +584,7 @@ namespace GTABridge.DevConsole
             _dashboardView.Visible = false;
             _eventsView.Visible = false;
             _pluginsView.Visible = false;
+            _panelsView.Visible = false;
             _entitiesView.Visible = false;
             _commandsView.Visible = false;
             _inspectorView.Visible = false;
@@ -608,24 +617,27 @@ namespace GTABridge.DevConsole
                     SelectSection(Section.Plugins, true);
                     break;
                 case 3:
-                    SelectSection(Section.Entities, true);
+                    SelectSection(Section.Panels, true);
                     break;
                 case 4:
+                    SelectSection(Section.Entities, true);
+                    break;
+                case 5:
                     SelectSection(Section.Commands, true);
                     SubmitCommandLine("ping");
                     break;
-                case 5:
+                case 6:
                     SelectSection(Section.Inspector, true);
                     break;
-                case 6:
+                case 7:
                     SelectSection(Section.Errors, true);
                     break;
-                case 7:
+                case 8:
                     ToggleHelp();
                     break;
-                case 8:
+                case 9:
                     CloseHelp();
-                    _selfTestSections = 7;
+                    _selfTestSections = 8;
                     {
                         string exportPath = Path.Combine(Path.GetDirectoryName(ViewerSettings.SettingsPath) ?? Path.GetTempPath(),
                             "selftest-export.html");
@@ -642,6 +654,7 @@ namespace GTABridge.DevConsole
                         " mode=" + (_model.IsReplay ? "replay" : "live") +
                         " events=" + _model.History.Count +
                         " state=" + (_model.State != null ? _model.State.GameState : "none") +
+                        " panels=" + (_model.State != null && _model.State.Panels != null ? _model.State.Panels.Count : 0) +
                         " export=" + (_selfTestExport ?? "none") +
                         " ping=" + (_selfTestPing ?? "none"));
                     RequestStop();

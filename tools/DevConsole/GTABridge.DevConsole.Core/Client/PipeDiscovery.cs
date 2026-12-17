@@ -47,9 +47,9 @@ namespace GTABridge.DevConsole.Core.Client
             pid = 0;
             if (string.IsNullOrEmpty(pipeName))
                 return false;
-            string name = pipeName;
-            if (name.StartsWith(Protocol.DevConsoleProtocol.PipePrefix, StringComparison.OrdinalIgnoreCase))
-                name = name.Substring(Protocol.DevConsoleProtocol.PipePrefix.Length);
+            string name = pipeName.Trim();
+            if (name.StartsWith(@"\\.\pipe\", StringComparison.OrdinalIgnoreCase))
+                name = name.Substring(@"\\.\pipe\".Length);
             if (!name.StartsWith(Protocol.DevConsoleProtocol.PipeNamePrefix, StringComparison.OrdinalIgnoreCase))
                 return false;
             string suffix = name.Substring(Protocol.DevConsoleProtocol.PipeNamePrefix.Length);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -19,7 +19,7 @@ namespace GTABridge.DevConsole.Core.Session
         public IReadOnlyList<string> Warnings { get; set; } = Array.Empty<string>();
         public string Source { get; set; } = string.Empty;
         public bool Replay { get; set; }
-        public string ViewerVersion { get; set; } = "0.2.0";
+        public string ViewerVersion { get; set; } = "0.3.0";
         public DateTimeOffset ExportedAt { get; set; } = DateTimeOffset.Now;
     }
 
@@ -109,6 +109,23 @@ namespace GTABridge.DevConsole.Core.Session
                 sb.AppendLine("Avisos (" + data.Warnings.Count + "):");
                 foreach (string warning in data.Warnings)
                     sb.AppendLine("  " + (warning ?? string.Empty));
+            }
+
+            if (data.State != null && data.State.Panels != null && data.State.Panels.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("Paneles (" + data.State.Panels.Count + "):");
+                foreach (PanelInfo panel in data.State.Panels)
+                {
+                    if (panel == null)
+                        continue;
+                    sb.AppendLine("  [" + panel.Id + "] " + panel.Title);
+                    if (panel.Lines != null)
+                    {
+                        foreach (string line in panel.Lines)
+                            sb.AppendLine("    " + (line ?? string.Empty));
+                    }
+                }
             }
 
             sb.AppendLine();
@@ -213,6 +230,28 @@ namespace GTABridge.DevConsole.Core.Session
                     sb.Append("</div>");
                 }
                 sb.Append("</div>\n");
+            }
+
+            if (state != null && state.Panels != null && state.Panels.Count > 0)
+            {
+                sb.Append("<h2>Paneles (").Append(state.Panels.Count.ToString(CultureInfo.InvariantCulture)).Append(")</h2>\n");
+                foreach (PanelInfo panel in state.Panels)
+                {
+                    if (panel == null)
+                        continue;
+                    sb.Append("<div class=\"card\"><b>");
+                    AppendHtml(sb, panel.Id + " - " + panel.Title);
+                    sb.Append("</b><div class=\"code\">");
+                    if (panel.Lines != null)
+                    {
+                        foreach (string line in panel.Lines)
+                        {
+                            AppendHtml(sb, line ?? string.Empty);
+                            sb.Append("<br>");
+                        }
+                    }
+                    sb.Append("</div></div>\n");
+                }
             }
 
             if (data.Warnings != null && data.Warnings.Count > 0)

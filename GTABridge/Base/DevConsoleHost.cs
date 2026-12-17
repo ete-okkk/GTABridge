@@ -1639,6 +1639,37 @@ namespace GTABridge
             DevConsoleRuntime.Event(kind, Diagnostics.PluginContext ?? "GTABridge", payloadJson);
         }
 
+        /// <summary>
+        /// Registers a read-only panel shown in the viewer's Paneles section. The renderer
+        /// runs on the game thread when the ~4 Hz state snapshot is collected: keep it cheap,
+        /// return lines separated by '\n' (max 40 lines, 200 characters each) and do not block.
+        /// Register once (for example in <c>PluginInit</c>); duplicate names and invalid names
+        /// return false and log a warning.
+        /// </summary>
+        public static bool RegisterPanel(string scope, string name, string title, Func<string> content)
+        {
+            string error;
+            bool ok = DevConsolePanelRegistry.Register(new DevConsolePanelDefinition
+            {
+                Scope = scope,
+                Name = name,
+                Title = title,
+                Content = content
+            }, out error);
+            if (!ok)
+            {
+                Diagnostics.Warn("[DevConsole] RegisterPanel(" + (scope ?? string.Empty) + "." +
+                    (name ?? string.Empty) + ") failed: " + (error ?? "unknown error"));
+            }
+            return ok;
+        }
+
+        /// <summary>Registers a read-only panel without a scope prefix.</summary>
+        public static bool RegisterPanel(string name, string title, Func<string> content)
+        {
+            return RegisterPanel(string.Empty, name, title, content);
+        }
+
         /// <summary>Full named-pipe path of the running host, or the default for this pid.</summary>
         public static string PipeName
         {

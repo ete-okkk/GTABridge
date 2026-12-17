@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using GTABridge.DevConsole.Core.Client;
@@ -16,6 +17,7 @@ namespace GTABridge.DevConsole
         public bool ShowHelp;
         public bool ShowVersion;
         public bool SelfTest;
+        public bool ListSessions;
         public string RecordPath;
         public string ReplayPath;
     }
@@ -59,7 +61,7 @@ namespace GTABridge.DevConsole
 
     internal static class Program
     {
-        private const string ViewerVersion = "0.2.0";
+        private const string ViewerVersion = "0.3.0";
 
         private static int Main(string[] args)
         {
@@ -72,6 +74,11 @@ namespace GTABridge.DevConsole
             if (options.ShowHelp)
             {
                 PrintUsage();
+                return 0;
+            }
+            if (options.ListSessions)
+            {
+                PrintSessions();
                 return 0;
             }
             if (!string.IsNullOrWhiteSpace(options.ReplayPath) && !string.IsNullOrWhiteSpace(options.RecordPath))
@@ -174,6 +181,11 @@ namespace GTABridge.DevConsole
                     options.SelfTest = true;
                     continue;
                 }
+                if (arg == "--list")
+                {
+                    options.ListSessions = true;
+                    continue;
+                }
                 if (arg == "--record" && i + 1 < args.Length)
                 {
                     options.RecordPath = args[++i];
@@ -241,16 +253,45 @@ namespace GTABridge.DevConsole
             return "dark";
         }
 
+        private static void PrintSessions()
+        {
+            IReadOnlyList<int> pids = PipeDiscovery.ListLivePids();
+            if (pids == null || pids.Count == 0)
+            {
+                Console.WriteLine("No live GTABridge DevConsole sessions found.");
+                return;
+            }
+
+            Console.WriteLine("GTABridge DevConsole " + ViewerVersion + " - live sessions (" + pids.Count + "):");
+            foreach (int pid in pids)
+            {
+                string name = "?";
+                try
+                {
+                    using (System.Diagnostics.Process process = System.Diagnostics.Process.GetProcessById(pid))
+                        name = process.ProcessName;
+                }
+                catch
+                {
+                }
+                Console.WriteLine("  pid " + pid.ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                    "  pipe " + GTABridge.DevConsole.Core.Protocol.DevConsoleProtocol.PipeNamePrefix + pid +
+                    "  [" + name + "]");
+            }
+            Console.WriteLine("Attach with --pid <pid> or --pipe <name>; without flags the newest live session is used.");
+        }
+
         private static void PrintUsage()
         {
             Console.WriteLine("GTABridge DevConsole " + ViewerVersion);
             Console.WriteLine("Herramienta interactiva de desarrollo para una sesion GTABridge.");
             Console.WriteLine();
-            Console.WriteLine("Uso: GTABridge.DevConsole [--pipe <nombre>] [--pid <pid>] [--record <archivo>]");
-            Console.WriteLine("                         [--replay <archivo>] [--theme dark|light] [--ascii]");
+            Console.WriteLine("Uso: GTABridge.DevConsole [--pipe <nombre>] [--pid <pid>] [--list]");
+            Console.WriteLine("                         [--record <archivo>] [--replay <archivo>] [--theme dark|light] [--ascii]");
             Console.WriteLine();
             Console.WriteLine("  --pipe <nombre>   Named pipe GTABridge.DevConsole.<pid> de la sesion");
             Console.WriteLine("  --pid <pid>       Conecta al proceso gta-vc.exe indicado");
+            Console.WriteLine("  --list            Lista las sesiones locales vivas (multiples instancias)");
             Console.WriteLine("  --record <file>   Graba la sesion en vivo como archivo NDJSON");
             Console.WriteLine("  --replay <file>   Abre una sesion grabada (solo lectura, sin conexion)");
             Console.WriteLine("  --theme <nombre>  dark (por defecto) o light");
