@@ -56,6 +56,13 @@ The editor and breakpoint debugging are out of scope by design.
    exists on disk, use **Add existing** and pick the `.csproj` or its folder.
 2. Studio installs the matching template version, generates the project, pins the version in the
    `.csproj`, writes `local.props`, builds with `Deploy` and verifies the resolved version.
+   **Always latest available:** the version catalog merges nuget.org with the local `artifacts\`
+   folder (next to the projects or `Documents\GTABridge\artifacts`), so the newest packages built
+   on this machine are listed and used even before they are published. With *Latest (`1.*`)* the
+   template comes from the newest local package when it is newer, and the generated `.csproj`
+   adds that local folder as a source (`--Artifacts`), so any parent folder resolves the newest
+   `GTABridge.VC`. If the sibling `UiKit\UiKit.csproj` exists, the project references it: the build
+   output then carries the newest `UiKit.dll` for the designer and `Deploy` copies it to the game.
 3. When it finishes you can **open the editor** or **play**.
 4. In the list: **Build**, **Deploy**, **Build and deploy** and **Play**. If the game is open,
    Studio asks before closing it to copy the DLL.
@@ -77,14 +84,17 @@ from each project's `local.props`.
 
 ## Design
 
-**Design** opens [GTABridge Designer](../Designer/README.md) on the selected project without asking
-for a `bin` folder or a configuration. The designer builds the project in `Debug` (the configuration
+**Design** opens [GTABridge Designer](../Designer/README.md) on a project form; if there is no form
+yet it offers to create `MainForm` first. The designer builds the project in `Debug` (the configuration
 Studio uses), resolves the assemblies from the real output and opens the form on a design surface
 with the `UiKit` toolbox; it has **Preview** (`F5`), saves the `*.Designer.cs` and wires events.
 
 - If the project has one `*.Designer.cs`, it opens it; with several, a small dialog asks which one.
-  `bin` and `obj` are ignored. A project with no form gets a clear message.
-- The designer is found next to Studio, in a `Designer` subfolder, on the `PATH` or in the repository
+  `bin` and `obj` are ignored. A fresh project has no form yet: Studio offers to create `MainForm`
+  and opens the designer with `--project <csproj> --new-form MainForm`, ready to design. A project
+  created with the sibling `UiKit` reference gets its toolbox and preview from the newest kit build.
+- The designer is found next to Studio, in a `Designer` subfolder, in a sibling
+  `GTABridge.Designer-<version>` folder (the Setup zip layout), on the `PATH` or in the repository
   build; **Settings > Designer** pins an explicit `GTABridge.Designer.exe`.
 - It is a **separate x86 process** on purpose: the plugins, `GTABridge.dll` and `EasyHook` are
   marked 32BITREQUIRED, so a 64-bit host could not load them. Download
@@ -148,3 +158,13 @@ GTABridge.Studio.exe --create-headless --name MyPlugin --author Tester `
 
 The exit code is 0 when everything went well. The log includes `RESULT` lines with paths and the
 resolved version. It is not the normal way to use it.
+
+## Changes 0.4.1
+
+- New projects use the newest available packages: the catalog merges local `artifacts\` with
+  nuget.org, latest installs the local template when newer (`--nuget-source`), and the generated
+  `.csproj` gets that folder as a source (`--Artifacts`) wherever the parent is.
+- A sibling `UiKit\UiKit.csproj` is referenced automatically, so the project output has the latest
+  `UiKit.dll` for the designer toolbox/preview and `Deploy` copies it to the game.
+- The **Design** button creates `MainForm` through Designer `--new-form` on projects without a form;
+  Designer is also found in a sibling `GTABridge.Designer-<version>` folder (Setup layout).

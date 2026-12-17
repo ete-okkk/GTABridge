@@ -39,6 +39,27 @@ namespace GTABridge.Studio.Tests
         }
 
         [Fact]
+        public void New_plugin_command_passes_local_artifacts_when_given()
+        {
+            ProcessRunRequest request = DotnetCommands.NewPlugin(
+                "MiPlugin", "Tester", @"C:\mods\MiPlugin", @"C:\feed\artifacts");
+
+            Assert.Equal(
+                new[] { "new", "gtabridge-plugin", "-n", "MiPlugin", "--Author", "Tester",
+                        "-o", @"C:\mods\MiPlugin", "--Artifacts", @"C:\feed\artifacts" },
+                request.Arguments.ToArray());
+        }
+
+        [Fact]
+        public void Install_template_from_local_artifacts_uses_the_package_id_and_source()
+        {
+            Assert.Equal(
+                new[] { "new", "install", "GTABridge.VC.Templates::1.6.0",
+                        "--nuget-source", @"C:\feed\artifacts" },
+                DotnetCommands.InstallTemplate("1.6.0", @"C:\feed\artifacts").Arguments.ToArray());
+        }
+
+        [Fact]
         public void Build_command_includes_deploy_only_when_asked()
         {
             Assert.Equal(

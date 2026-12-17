@@ -12,6 +12,17 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
+- **Studio 0.4.1 (2026-12-16): new projects always use the latest available and work with Designer.**
+  The version catalog merges the local `Documents\GTABridge\artifacts` packages (or
+  `GTABRIDGE_ARTIFACTS`), creation installs the newest local template (`GTABridge.VC.Templates::1.6.0`
+  with `--nuget-source`), passes `--Artifacts` when the feed is not the sibling default, and adds a
+  reference to the sibling `UiKit\UiKit.csproj` (project output carries the latest `UiKit.dll`, 0.9.5).
+  Studio's **Design** button creates `MainForm` through Designer `--new-form` when the project has no
+  form yet, and Designer lookup also finds a sibling `GTABridge.Designer-<version>` folder (the Setup
+  layout). 171/171 Studio tests and 181/181 Designer tests green; verified end to end with a fresh
+  Studio project outside `Documents\GTABridge` resolving `GTABridge.VC 1.6.0`, building UiKit 0.9.5
+  into its output and Designer 0.2.6 opening the new form.
+
 - **Phase 11 closed (2026-12-14): 11.1-11.5 verified in game; SDK 1.6.0, 351 tests.**
   **11.4 generic combat helpers:** `CWeapon` adds the VC fire methods (`Fire` 0x5D45E0,
   `FireFromCar` 0x5D44E0, `FireMelee`, `FireInstantHit` 0x5D1140, `FireShotgun`, `FireProjectile`

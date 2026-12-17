@@ -113,6 +113,38 @@ namespace GTABridge.Studio.Tests
         }
 
         [Fact]
+        public void Ensure_project_reference_inserts_once_and_preserves_bom_and_crlf()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string path = temp.WriteFile("MiPlugin.csproj",
+                    Fixtures.CsprojWithFloatingVersion, bom: true);
+
+                Assert.True(CsprojPatcher.EnsureProjectReference(path, @"..\UiKit\UiKit.csproj"));
+                Assert.False(CsprojPatcher.EnsureProjectReference(path, @"..\UiKit\UiKit.csproj"));
+
+                byte[] bytes = File.ReadAllBytes(path);
+                Assert.True(bytes.Length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF);
+                string text = File.ReadAllText(path);
+                Assert.Contains("<ProjectReference Include=\"..\\UiKit\\UiKit.csproj\" />", text);
+                Assert.Equal(1, text.Split(new[] { "UiKit.csproj" }, System.StringSplitOptions.None).Length - 1);
+                Assert.DoesNotContain("\n", text.Replace("\r\n", string.Empty));
+                Assert.EndsWith("</Project>", text.TrimEnd());
+            }
+        }
+
+        [Fact]
+        public void Ensure_project_reference_rejects_a_file_without_closing_project()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string path = temp.WriteFile("bad.csproj", "<Project>");
+                Assert.Throws<StudioException>(
+                    () => CsprojPatcher.EnsureProjectReference(path, @"..\UiKit\UiKit.csproj"));
+            }
+        }
+
+        [Fact]
         public void Missing_file_returns_null_reads()
         {
             using (var temp = new TempDirectory())

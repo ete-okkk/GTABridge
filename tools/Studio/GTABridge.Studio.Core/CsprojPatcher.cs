@@ -80,6 +80,53 @@ namespace GTABridge.Studio.Core
             return oldVersion;
         }
 
+        /// <summary>
+        /// Adds a <c>ProjectReference</c> to a project that does not have one yet, keeping the
+        /// file's encoding, BOM and line endings. Returns <c>true</c> when the file changed.
+        /// </summary>
+        public static bool EnsureProjectReference(string csprojPath, string includePath)
+        {
+            if (string.IsNullOrWhiteSpace(includePath))
+                throw new StudioException(Localization.M(
+                    "Falta la ruta del proyecto a referenciar.",
+                    "Missing the path of the project to reference."));
+
+            if (!File.Exists(csprojPath))
+            {
+                throw new StudioException(Localization.M(
+                    "No existe el proyecto '{0}'.", "The project '{0}' does not exist.", csprojPath));
+            }
+
+            byte[] bytes = File.ReadAllBytes(csprojPath);
+            bool hasBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+            string text = new UTF8Encoding(false).GetString(bytes, hasBom ? 3 : 0, bytes.Length - (hasBom ? 3 : 0));
+
+            string normalized = includePath.Trim();
+            if (text.IndexOf("Include=\"" + normalized + "\"", StringComparison.OrdinalIgnoreCase) >= 0)
+                return false;
+
+            int closing = text.LastIndexOf("</Project>", StringComparison.OrdinalIgnoreCase);
+            if (closing < 0)
+            {
+                throw new StudioException(Localization.M(
+                    "El proyecto '{0}' no tiene etiqueta </Project>.",
+                    "The project '{0}' has no </Project> tag.", Path.GetFileName(csprojPath)));
+            }
+
+            string newline = text.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
+            string escaped = System.Security.SecurityElement.Escape(normalized) ?? normalized;
+            var block = new StringBuilder();
+            if (closing > 0 && text[closing - 1] != '\n')
+                block.Append(newline);
+            block.Append("  <ItemGroup>").Append(newline);
+            block.Append("    <ProjectReference Include=\"").Append(escaped).Append("\" />").Append(newline);
+            block.Append("  </ItemGroup>").Append(newline);
+
+            string patched = text.Substring(0, closing) + block.ToString() + text.Substring(closing);
+            File.WriteAllText(csprojPath, patched, new UTF8Encoding(hasBom));
+            return true;
+        }
+
         /// <summary>Version pinned in the .csproj; <c>1.*</c> if it is floating; null if there is no reference.</summary>
         public static string ReadPinnedVersion(string csprojPath)
         {

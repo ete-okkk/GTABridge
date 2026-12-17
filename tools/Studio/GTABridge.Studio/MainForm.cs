@@ -15,7 +15,7 @@ namespace GTABridge.Studio
     {
         private readonly StudioOptions _options;
         private readonly ProjectStore _store = new ProjectStore();
-        private readonly PackageVersionCatalog _catalog = new PackageVersionCatalog();
+        private readonly PackageVersionCatalog _catalog = PackageVersionCatalog.CreateDefault();
         private readonly IProcessRunner _runner = new ProcessRunner();
         private readonly List<Control> _actionControls = new List<Control>();
 
@@ -690,7 +690,20 @@ namespace GTABridge.Studio
             try
             {
                 string executable = DesignerLauncher.FindExecutable(_state.Settings.DesignerPath);
-                IReadOnlyList<string> forms = DesignerLauncher.FindForms(details.ProjectDirectory);
+                IReadOnlyList<string> forms = DesignerLauncher.FindFormsOrEmpty(details.ProjectDirectory);
+
+                if (forms.Count == 0)
+                {
+                    DialogResult create = MessageBox.Show(this, Strings.DesignerNoFormConfirm,
+                        Strings.Design, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (create != DialogResult.Yes)
+                        return;
+
+                    DesignerLauncher.LaunchNewForm(executable, details.CsprojPath, "MainForm");
+                    _status.Text = Strings.Format("DesignerNewFormOpened", "MainForm");
+                    return;
+                }
+
                 string form = forms[0];
 
                 if (forms.Count > 1)

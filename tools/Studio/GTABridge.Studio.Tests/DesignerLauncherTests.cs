@@ -141,6 +141,48 @@ namespace GTABridge.Studio.Tests
         }
 
         [Fact]
+        public void FindFormsOrEmpty_returns_empty_for_a_fresh_project()
+        {
+            using (var temp = new TempDirectory())
+            {
+                Assert.Empty(DesignerLauncher.FindFormsOrEmpty(temp.Path));
+            }
+        }
+
+        [Fact]
+        public void FindExecutable_FindsAVersionedDesignerSiblingOfStudio()
+        {
+            using (var temp = new TempDirectory())
+            {
+                Directory.CreateDirectory(temp.Combine("setup", "GTABridge.Studio-0.4.1", "bin"));
+                string expected = CreateExecutable(temp,
+                    "setup/GTABridge.Designer-0.2.6/GTABridge.Designer.exe");
+
+                string found = DesignerLauncher.FindExecutable(
+                    null, temp.Combine("setup", "GTABridge.Studio-0.4.1", "bin"));
+
+                Assert.Equal(Path.GetFullPath(expected), found);
+            }
+        }
+
+        [Fact]
+        public void NewFormStartInfo_passesNewFormAndConfiguration()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string executable = CreateExecutable(temp, "designer/GTABridge.Designer.exe");
+                string project = temp.WriteFile("plugin/MiPlugin.csproj", "<Project />");
+
+                ProcessStartInfo info = DesignerLauncher.NewFormStartInfo(executable, project, "MainForm");
+
+                Assert.Contains("--project \"" + project + "\"", info.Arguments);
+                Assert.Contains("--new-form \"MainForm\"", info.Arguments);
+                Assert.Contains("--configuration Debug", info.Arguments);
+                Assert.True(info.UseShellExecute);
+            }
+        }
+
+        [Fact]
         public void StartInfo_PassesProjectFormAndConfiguration()
         {
             using (var temp = new TempDirectory())

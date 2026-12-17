@@ -52,7 +52,7 @@ namespace GTABridge.Studio
                     if (loadWarning != null)
                         write(Localization.M("aviso: {0}", "warning: {0}", loadWarning));
 
-                    var catalog = new PackageVersionCatalog();
+                    var catalog = PackageVersionCatalog.CreateDefault();
                     var orchestrator = new CreationOrchestrator(new ProcessRunner(), catalog);
                     // Progress<T> dispatches to the thread pool and scrambles the log; here it is
                     // written on the same thread that runs dotnet.

@@ -178,15 +178,49 @@ namespace GTABridge.Studio.Core
         private readonly HttpClient _http;
         private readonly string _cachePath;
         private readonly bool _ownsHttp;
+        private readonly LocalPackageFeed _localFeed;
 
-        public PackageVersionCatalog(HttpClient http = null, string cachePath = null)
+        /// <summary>
+        /// <paramref name="localArtifactsDirectory"/> adds the versions of the local
+        /// <c>*.nupkg</c> files to the published catalog. A <c>null</c> folder leaves the catalog
+        /// online-only (deterministic tests); <see cref="CreateDefault"/> uses the usual machine
+        /// folders.
+        /// </summary>
+        public PackageVersionCatalog(
+            HttpClient http = null, string cachePath = null, string localArtifactsDirectory = null)
         {
             _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
             _ownsHttp = http == null;
             _cachePath = cachePath ?? new StudioPaths().VersionCacheFile;
+            if (!string.IsNullOrWhiteSpace(localArtifactsDirectory))
+                _localFeed = new LocalPackageFeed(localArtifactsDirectory);
+        }
+
+        private PackageVersionCatalog(bool useDefaultLocalFeed)
+        {
+            _http = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
+            _ownsHttp = true;
+            _cachePath = new StudioPaths().VersionCacheFile;
+            _localFeed = useDefaultLocalFeed ? LocalPackageFeed.ForDefaultLocation() : null;
+        }
+
+        /// <summary>Production catalog: nuget.org plus the local artifacts feed when present.</summary>
+        public static PackageVersionCatalog CreateDefault()
+        {
+            return new PackageVersionCatalog(true);
         }
 
         public string CachePath { get { return _cachePath; } }
+
+        public string LocalArtifactsDirectory
+        {
+            get { return _localFeed == null ? null : _localFeed.Directory; }
+        }
+
+        private IReadOnlyList<string> LocalVersions()
+        {
+            return _localFeed == null ? new string[0] : _localFeed.PluginVersions();
+        }
 
         public async Task<VersionCatalogResult> GetVersionsAsync(
             CancellationToken cancellationToken = default(CancellationToken))
@@ -204,6 +238,7 @@ namespace GTABridge.Studio.Core
                         "The nuget.org index contains no versions of {0}.", PackageVersions.PackageId));
                 }
 
+                versions.AddRange(LocalVersions());
                 IReadOnlyList<string> sorted = PackageVersions.SortDescending(versions);
                 TrySaveCache(sorted);
                 return new VersionCatalogResult(sorted, false, null);
@@ -214,16 +249,27 @@ namespace GTABridge.Studio.Core
             }
             catch (Exception ex)
             {
+                IReadOnlyList<string> local = LocalVersions();
                 VersionCatalogResult cached = TryLoadCache();
                 if (cached != null)
                 {
-                    cached = new VersionCatalogResult(cached.Versions, true,
+                    var merged = cached.Versions.Concat(local).ToList();
+                    cached = new VersionCatalogResult(PackageVersions.SortDescending(merged), true,
                         Localization.M(
                             "Sin conexion con nuget.org ({0}). Se usa la lista guardada el {1}.",
                             "No connection to nuget.org ({0}). Using the list saved on {1}.",
                             ex.Message,
                             TryGetCacheDate().ToString("yyyy-MM-dd HH:mm")));
                     return cached;
+                }
+
+                if (local.Count > 0)
+                {
+                    return new VersionCatalogResult(PackageVersions.SortDescending(local), false,
+                        Localization.M(
+                            "Sin conexion con nuget.org ({0}). Se usan las versiones locales de artifacts.",
+                            "No connection to nuget.org ({0}). Using the local versions from artifacts.",
+                            ex.Message));
                 }
 
                 throw new StudioException(Localization.M(

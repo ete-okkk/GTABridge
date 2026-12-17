@@ -152,7 +152,11 @@ Studio's **Design** button opens this tool on the selected project:
 - it uses the project's only `*.Designer.cs`, or asks which one when there are several (`bin` and
   `obj` are ignored);
 - it starts `GTABridge.Designer.exe --project <csproj> --form <Designer.cs> --configuration Debug`
-  detached, so Studio keeps running.
+  detached, so Studio keeps running;
+- when a freshly created project has no form yet, Studio offers to create `MainForm` and starts
+  Designer with `--new-form MainForm` instead;
+- the executable lookup also finds a sibling `GTABridge.Designer-<version>` folder (the
+  `GTABridge-Setup` layout), choosing the newest version.
 
 Designing and building happen in the x86 designer; closing it and pressing Studio's **Build** or
 **Deploy** applies the saved form. The game is not needed to design.

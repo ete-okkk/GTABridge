@@ -30,7 +30,7 @@ namespace GTABridge.Studio.Tests
             {
                 Fixtures.CreateGame(temp);
                 var runner = Fixtures.CreateOrchestratorRunner();
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
                 var lines = new List<string>();
 
                 CreatePluginResult result = await orchestrator.CreateAsync(
@@ -62,7 +62,7 @@ namespace GTABridge.Studio.Tests
             {
                 Fixtures.CreateGame(temp);
                 var runner = Fixtures.CreateOrchestratorRunner(resolvedVersion: "1.0.1");
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
 
                 CreatePluginResult result = await orchestrator.CreateAsync(
                     Request(temp, "1.*"), null, CancellationToken.None);
@@ -100,7 +100,7 @@ namespace GTABridge.Studio.Tests
                     return null;
                 });
 
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
                 CreatePluginResult result = await orchestrator.CreateAsync(
                     Request(temp), null, CancellationToken.None);
 
@@ -133,7 +133,7 @@ namespace GTABridge.Studio.Tests
                     return null;
                 });
 
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
                 CreatePluginResult result = await orchestrator.CreateAsync(
                     Request(temp), null, CancellationToken.None);
 
@@ -163,7 +163,7 @@ namespace GTABridge.Studio.Tests
                     return null;
                 });
 
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
                 CreatePluginResult result = await orchestrator.CreateAsync(
                     Request(temp), null, CancellationToken.None);
 
@@ -198,7 +198,7 @@ namespace GTABridge.Studio.Tests
                     return null;
                 });
 
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
                 CreatePluginResult result = await orchestrator.CreateAsync(
                     Request(temp), null, CancellationToken.None);
 
@@ -224,7 +224,7 @@ namespace GTABridge.Studio.Tests
                     return null;
                 });
 
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
                 StudioException error = await Assert.ThrowsAsync<StudioException>(
                     () => orchestrator.CreateAsync(Request(temp), null, CancellationToken.None));
 
@@ -242,7 +242,7 @@ namespace GTABridge.Studio.Tests
                 Directory.CreateDirectory(target);
                 File.WriteAllText(Path.Combine(target, "algo.txt"), "x");
                 var runner = new FakeProcessRunner();
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
 
                 StudioException error = await Assert.ThrowsAsync<StudioException>(
                     () => orchestrator.CreateAsync(Request(temp), null, CancellationToken.None));
@@ -263,7 +263,7 @@ namespace GTABridge.Studio.Tests
                 File.WriteAllText(Path.Combine(target, "MiPlugin.csproj"),
                     Fixtures.CsprojWithFloatingVersion);
                 var runner = Fixtures.CreateOrchestratorRunner();
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
 
                 CreatePluginResult result = await orchestrator.CreateAsync(
                     Request(temp), null, CancellationToken.None);
@@ -282,7 +282,7 @@ namespace GTABridge.Studio.Tests
                 Fixtures.CreateGame(temp);
                 var runner = Fixtures.CreateOrchestratorRunner(
                     csprojContent: "<Project><PropertyGroup /></Project>");
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
 
                 StudioException error = await Assert.ThrowsAsync<StudioException>(
                     () => orchestrator.CreateAsync(Request(temp), null, CancellationToken.None));
@@ -290,6 +290,59 @@ namespace GTABridge.Studio.Tests
                 Assert.Contains("PackageReference", error.Message);
                 Assert.DoesNotContain(runner.Requests, r =>
                     r.Arguments.Count > 0 && r.Arguments[0] == "build");
+            }
+        }
+
+        [Fact]
+        public async Task Latest_installs_the_newest_local_template_from_artifacts()
+        {
+            using (var temp = new TempDirectory())
+            {
+                Fixtures.CreateGame(temp);
+                string parent = temp.Combine("projects");
+                string templateFile = temp.WriteFile(
+                    "projects/artifacts/GTABridge.VC.Templates.1.6.0.nupkg", "zip");
+                temp.WriteFile("projects/artifacts/GTABridge.VC.1.6.0.nupkg", "zip");
+                var runner = Fixtures.CreateOrchestratorRunner(resolvedVersion: "1.6.0");
+                var orchestrator = new CreationOrchestrator(runner, null, false);
+
+                CreatePluginResult result = await orchestrator.CreateAsync(
+                    Request(temp, "1.*"), null, CancellationToken.None);
+
+                Assert.Equal("1.6.0", result.ResolvedVersion);
+                string artifacts = Path.GetFullPath(temp.Combine("projects", "artifacts"));
+                Assert.Contains(runner.Requests, r =>
+                    r.Arguments.Count == 5 && r.Arguments[0] == "new" && r.Arguments[1] == "install"
+                    && r.Arguments[2] == "GTABridge.VC.Templates::1.6.0"
+                    && r.Arguments[3] == "--nuget-source"
+                    && string.Equals(r.Arguments[4], artifacts, StringComparison.OrdinalIgnoreCase));
+                Assert.DoesNotContain(runner.Requests, r =>
+                    r.Arguments.Count == 3 && r.Arguments[0] == "new" && r.Arguments[1] == "install"
+                    && r.Arguments[2] == "GTABridge.VC.Templates");
+                // parent\artifacts is the template's own ..\artifacts default: no --Artifacts override.
+                Assert.DoesNotContain(runner.Requests, r =>
+                    r.Arguments.Contains("--Artifacts"));
+            }
+        }
+
+        [Fact]
+        public async Task Project_gets_the_sibling_UiKit_project_reference_once()
+        {
+            using (var temp = new TempDirectory())
+            {
+                Fixtures.CreateGame(temp);
+                temp.WriteFile("projects/UiKit/UiKit.csproj", "<Project />");
+                var runner = Fixtures.CreateOrchestratorRunner();
+                var orchestrator = new CreationOrchestrator(runner, null, false);
+
+                CreatePluginResult result = await orchestrator.CreateAsync(
+                    Request(temp, "1.*"), null, CancellationToken.None);
+
+                string text = File.ReadAllText(result.CsprojPath);
+                Assert.Contains(
+                    "<ProjectReference Include=\"..\\UiKit\\UiKit.csproj\" />", text);
+                Assert.Equal(1,
+                    text.Split(new[] { "UiKit.csproj" }, StringSplitOptions.None).Length - 1);
             }
         }
 
@@ -306,7 +359,7 @@ namespace GTABridge.Studio.Tests
 
                     return null;
                 });
-                var orchestrator = new CreationOrchestrator(runner);
+                var orchestrator = new CreationOrchestrator(runner, null, false);
 
                 StudioException error = await Assert.ThrowsAsync<StudioException>(
                     () => orchestrator.CreateAsync(Request(temp), null, CancellationToken.None));

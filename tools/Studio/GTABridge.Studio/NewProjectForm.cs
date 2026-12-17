@@ -51,7 +51,7 @@ namespace GTABridge.Studio
             Action<ProjectEntry> onCreated)
         {
             _settings = settings ?? new StudioSettings();
-            _catalog = catalog ?? new PackageVersionCatalog();
+            _catalog = catalog ?? PackageVersionCatalog.CreateDefault();
             _runner = runner ?? new ProcessRunner();
             _resume = resume;
             _autoStart = autoStart;

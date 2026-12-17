@@ -503,3 +503,22 @@ GTABridge.Studio.exe --create-headless --name MiPlugin --author Tester `
 
 Si algo falla, se anota en `TASKS.md` con el log y el comando exacto; no se marca S0.x como hecho sin
 esa evidencia (regla 12 de `AGENTS.md`).
+
+
+## 16. Actualizaci?n 0.4.1 (2026-12-16)
+
+- **?ltima disponible:** `PackageVersionCatalog` combina nuget.org con los `.nupkg` de
+  `Documents\GTABridge\artifacts` (o `GTABRIDGE_ARTIFACTS`). Al crear con *?ltima (1.*)* se instala
+  la plantilla local m?s reciente con `dotnet new install GTABridge.VC.Templates::<ver> --nuget-source <artifacts>`
+  y el `.csproj` a?ade esa carpeta como fuente (`--Artifacts`) cuando no es el `..\artifacts` hermano,
+  as? que cualquier carpeta padre restaura `GTABridge.VC 1.6.0`. Sin red se listan las versiones locales.
+- **UiKit:** si existe `UiKit\UiKit.csproj` junto a la carpeta padre (o en `Documents\GTABridge\UiKit`),
+  el proyecto creado lo referencia; `dotnet build` deja el `UiKit.dll` m?s reciente en la salida del
+  proyecto (caja de herramientas y vista previa del dise?ador) y `Deploy` lo copia al juego.
+- **Designer en proyectos nuevos:** si el proyecto no tiene `*.Designer.cs`, *Dise?ar* ofrece crear
+  `MainForm` y lanza `GTABridge.Designer.exe --project <csproj> --new-form MainForm`. La b?squeda del
+  ejecutable tambi?n mira carpetas hermanas `GTABridge.Designer-<versi?n>` (la disposici?n de
+  `Documents\GTABridge-Setup`), eligiendo la de mayor versi?n.
+- **Verificaci?n:** 171/171 tests de Studio y 181/181 del Designer; proyecto creado con
+  `--create-headless` fuera de `Documents\GTABridge`, `GTABridge.VC 1.6.0` resuelto, `UiKit 0.9.5` en
+  `bin\Debug`, `MainForm.cs`/`MainForm.Designer.cs` creados por Designer 0.2.6 y compilaci?n sin errores.

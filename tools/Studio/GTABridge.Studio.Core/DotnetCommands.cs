@@ -26,7 +26,29 @@ namespace GTABridge.Studio.Core
             return request;
         }
 
-        public static ProcessRunRequest NewPlugin(string name, string author, string outputDirectory)
+        /// <summary>
+        /// Installs a template version from a local artifacts folder. Using the package id and
+        /// version lets dotnet replace the previous installed version (a direct .nupkg path adds
+        /// another copy and leaves the old one behind).
+        /// </summary>
+        public static ProcessRunRequest InstallTemplate(string version, string sourceDirectory)
+        {
+            if (string.IsNullOrWhiteSpace(sourceDirectory))
+                return InstallTemplate(version);
+
+            var request = new ProcessRunRequest();
+            request.Arguments.Add("new");
+            request.Arguments.Add("install");
+            request.Arguments.Add(version == null
+                ? PackageVersions.TemplatePackageId
+                : PackageVersions.TemplatePackageId + "::" + version);
+            request.Arguments.Add("--nuget-source");
+            request.Arguments.Add(sourceDirectory);
+            return request;
+        }
+
+        public static ProcessRunRequest NewPlugin(
+            string name, string author, string outputDirectory, string artifactsDirectory = null)
         {
             var request = new ProcessRunRequest();
             request.Arguments.Add("new");
@@ -37,6 +59,12 @@ namespace GTABridge.Studio.Core
             request.Arguments.Add(author ?? string.Empty);
             request.Arguments.Add("-o");
             request.Arguments.Add(outputDirectory);
+            if (!string.IsNullOrWhiteSpace(artifactsDirectory))
+            {
+                request.Arguments.Add("--Artifacts");
+                request.Arguments.Add(artifactsDirectory);
+            }
+
             return request;
         }
 

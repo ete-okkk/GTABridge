@@ -29,7 +29,7 @@ namespace GTABridge.Studio.Core
         public static StudioLanguage Current { get; set; } = StudioLanguage.Spanish;
 
         /// <summary>
-        /// Version of this Studio build (<c>0.4.0</c>), read from the assembly instead of typed
+        /// Version of this Studio build (<c>0.4.1</c>), read from the assembly instead of typed
         /// again: the window title is built from it, so a hardcoded number cannot go stale
         /// (0.4.0 shipped as "GTABridge Studio 0.3.0" in the title). The Core and the window
         /// project are released together; <c>pack-studio.ps1</c> fails if their versions differ.
@@ -295,6 +295,12 @@ namespace GTABridge.Studio.Core
                 { "OpenEditorFailed", new[] { "No se pudo abrir el editor: ", "Could not open the editor: " } },
                 { "DesignerOpened", new[] { "Diseñador abierto: {0}", "Designer opened: {0}" } },
                 { "OpenDesignerFailed", new[] { "No se pudo abrir el diseñador: ", "Could not open the designer: " } },
+                { "DesignerNoFormConfirm", new[] {
+                    "El proyecto todavía no tiene ningún formulario (*.Designer.cs).\n\n¿Crear MainForm y abrirlo en el diseñador?",
+                    "The project has no form (*.Designer.cs) yet.\n\nCreate MainForm and open it in the designer?" } },
+                { "DesignerNewFormOpened", new[] {
+                    "Diseñador abierto con el formulario nuevo: {0}",
+                    "Designer opened with the new form: {0}" } },
                 { "DesignerFormTitle", new[] { "Elegir el formulario", "Choose the form" } },
                 { "DesignerFormPrompt", new[] {
                     "El proyecto tiene varios formularios. Elige el que quieres diseñar:",

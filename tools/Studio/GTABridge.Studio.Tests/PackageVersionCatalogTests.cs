@@ -118,5 +118,48 @@ namespace GTABridge.Studio.Tests
                 Assert.Contains("api.nuget.org", error.Message);
             }
         }
+
+        [Fact]
+        public async Task Catalog_merges_the_local_artifacts_versions()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string artifacts = temp.Combine("artifacts");
+                temp.WriteFile("artifacts/GTABridge.VC.1.6.0.nupkg", "zip");
+                temp.WriteFile("artifacts/GTABridge.VC.1.7.0-beta.nupkg", "zip");
+                temp.WriteFile("artifacts/GTABridge.VC.1.5.0.nupkg", "zip");
+                temp.WriteFile("artifacts/GTABridge.VC.Templates.1.6.0.nupkg", "zip");
+                var catalog = new PackageVersionCatalog(
+                    new HttpClient(StubHttpMessageHandler.Json(Fixtures.NuGetIndex)),
+                    temp.Combine("versions.json"), artifacts);
+
+                VersionCatalogResult result = await catalog.GetVersionsAsync();
+
+                Assert.Equal("1.6.0", result.LatestOneX);
+                Assert.Contains("1.6.0", result.Versions);
+                Assert.Contains("1.0.1", result.Versions);
+                Assert.Equal(artifacts, new LocalPackageFeed(artifacts).Directory);
+                Assert.Equal("1.6.0", new LocalPackageFeed(artifacts).LatestTemplateVersion());
+            }
+        }
+
+        [Fact]
+        public async Task Catalog_offline_falls_back_to_local_artifacts_without_cache()
+        {
+            using (var temp = new TempDirectory())
+            {
+                string artifacts = temp.Combine("artifacts");
+                temp.WriteFile("artifacts/GTABridge.VC.1.6.0.nupkg", "zip");
+                var catalog = new PackageVersionCatalog(
+                    new HttpClient(StubHttpMessageHandler.Failing()),
+                    temp.Combine("versions.json"), artifacts);
+
+                VersionCatalogResult result = await catalog.GetVersionsAsync();
+
+                Assert.Equal("1.6.0", result.LatestOneX);
+                Assert.False(result.FromCache);
+                Assert.Contains("locales", result.Warning);
+            }
+        }
     }
 }

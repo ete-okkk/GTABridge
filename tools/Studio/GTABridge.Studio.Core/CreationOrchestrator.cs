@@ -16,12 +16,17 @@ namespace GTABridge.Studio.Core
     {
         private readonly DotnetProjectService _dotnet;
         private readonly PackageVersionCatalog _catalog;
+        private readonly bool _useMachineFolders;
 
-        public CreationOrchestrator(IProcessRunner runner, PackageVersionCatalog catalog = null)
+        public CreationOrchestrator(
+            IProcessRunner runner,
+            PackageVersionCatalog catalog = null,
+            bool useMachineFolders = true)
         {
             _dotnet = new DotnetProjectService(
                 runner ?? throw new ArgumentNullException(nameof(runner)));
             _catalog = catalog;
+            _useMachineFolders = useMachineFolders;
         }
 
         public async Task<CreatePluginResult> CreateAsync(
@@ -55,6 +60,10 @@ namespace GTABridge.Studio.Core
             if (!string.IsNullOrEmpty(parent))
                 Directory.CreateDirectory(parent);
 
+            LocalPackageFeed localFeed = LocalPackageFeed.ForProjectParent(
+                request.ParentDirectory, _useMachineFolders);
+            string artifactsOverride = ArtifactsOverride(parent, localFeed);
+
             bool hasCsproj = Directory.Exists(target)
                 && Directory.GetFiles(target, "*.csproj", SearchOption.TopDirectoryOnly).Length > 0;
 
@@ -76,7 +85,8 @@ namespace GTABridge.Studio.Core
 
             Report(progress, Localization.M(
                 "[2/6] Instalando la plantilla...", "[2/6] Installing the template..."));
-            await InstallTemplateAsync(request, warnings, progress, cancellationToken).ConfigureAwait(false);
+            await InstallTemplateAsync(request, localFeed, warnings, progress, cancellationToken)
+                .ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
             string csprojPath;
@@ -94,7 +104,7 @@ namespace GTABridge.Studio.Core
                     "[3/6] Generando el proyecto '{0}'...",
                     "[3/6] Generating the project '{0}'...", request.Name));
                 ProcessRunResult created = await _dotnet.RunAsync(
-                    DotnetCommands.NewPlugin(request.Name, request.Author, target),
+                    DotnetCommands.NewPlugin(request.Name, request.Author, target, artifactsOverride),
                     progress, cancellationToken).ConfigureAwait(false);
 
                 if (!created.Succeeded)
@@ -134,6 +144,18 @@ namespace GTABridge.Studio.Core
 
             LocalProps.Write(target, game.PluginsFolder);
             Report(progress, "  local.props -> " + game.PluginsFolder);
+
+            // The newest UiKit project next to the mods is referenced when it exists: its build
+            // output carries UiKit.dll (toolbox + preview in the designer) and Deploy copies it.
+            string uiKitProject = ProjectUiKit.Find(request.ParentDirectory, _useMachineFolders);
+            if (uiKitProject != null)
+            {
+                string include = ProjectUiKit.IncludePath(target, uiKitProject);
+                if (CsprojPatcher.EnsureProjectReference(csprojPath, include))
+                {
+                    Report(progress, "  ProjectReference -> " + include);
+                }
+            }
 
             string sampleId = request.SampleId == null ? string.Empty : request.SampleId.Trim();
             if (sampleId.Length > 0 || request.BaseKind == PluginBaseKind.Script)
@@ -240,6 +262,7 @@ namespace GTABridge.Studio.Core
 
         private async Task InstallTemplateAsync(
             CreatePluginRequest request,
+            LocalPackageFeed localFeed,
             List<string> warnings,
             IProgress<string> progress,
             CancellationToken cancellationToken)
@@ -248,6 +271,30 @@ namespace GTABridge.Studio.Core
 
             if (exact != null)
             {
+                string localExact = localFeed == null ? null : localFeed.FindTemplateFile(exact);
+                if (localExact != null)
+                {
+                    ProcessRunResult localResult = await _dotnet.RunAsync(
+                        DotnetCommands.InstallTemplate(exact, localFeed.Directory),
+                        progress, cancellationToken).ConfigureAwait(false);
+                    if (localResult.Succeeded || IsAlreadyInstalled(localResult))
+                    {
+                        if (!localResult.Succeeded)
+                        {
+                            Report(progress, Localization.M(
+                                "La plantilla {0} ya estaba instalada.",
+                                "Template {0} was already installed.", exact));
+                        }
+                        return;
+                    }
+
+                    string localWarning = Localization.M(
+                        "No se pudo instalar la plantilla local {0}; se prueba nuget.org.",
+                        "Could not install the local template {0}; trying nuget.org.", exact);
+                    warnings.Add(localWarning);
+                    Report(progress, Localization.M("aviso: {0}", "warning: {0}", localWarning));
+                }
+
                 ProcessRunResult result = await _dotnet.RunAsync(
                     DotnetCommands.InstallTemplate(exact), progress, cancellationToken).ConfigureAwait(false);
                 if (result.Succeeded || IsAlreadyInstalled(result))
@@ -266,6 +313,58 @@ namespace GTABridge.Studio.Core
                     "Could not install template {0}; trying the latest available.", exact);
                 warnings.Add(message);
                 Report(progress, Localization.M("aviso: {0}", "warning: {0}", message));
+            }
+            else if (localFeed != null)
+            {
+                string localLatest = localFeed.LatestTemplateVersion();
+                string localFile = localLatest == null ? null : localFeed.FindTemplateFile(localLatest);
+                if (localFile != null)
+                {
+                    // Prefer the newest local artifacts package (1.6.0 here) unless nuget.org has
+                    // an even newer published version. Offline, the local one still works.
+                    bool useLocal = true;
+                    if (_catalog != null)
+                    {
+                        try
+                        {
+                            VersionCatalogResult catalog = await _catalog.GetVersionsAsync(cancellationToken)
+                                .ConfigureAwait(false);
+                            if (!string.IsNullOrEmpty(catalog.LatestOneX)
+                                && PackageVersions.IsNewer(catalog.LatestOneX, localLatest))
+                            {
+                                useLocal = false;
+                            }
+                        }
+                        catch (Exception ex) when (!(ex is OperationCanceledException))
+                        {
+                            useLocal = true;
+                        }
+                    }
+
+                    if (useLocal)
+                    {
+                        ProcessRunResult localResult = await _dotnet.RunAsync(
+                            DotnetCommands.InstallTemplate(localLatest, localFeed.Directory),
+                            progress, cancellationToken).ConfigureAwait(false);
+                        if (localResult.Succeeded || IsAlreadyInstalled(localResult))
+                        {
+                            if (!localResult.Succeeded)
+                            {
+                                Report(progress, Localization.M(
+                                    "La plantilla {0} ya estaba instalada.",
+                                    "Template {0} was already installed.", localLatest));
+                            }
+                            return;
+                        }
+
+                        string localWarning = Localization.M(
+                            "No se pudo instalar la plantilla local {0}; se prueba la ultima publicada.",
+                            "Could not install the local template {0}; trying the latest published one.",
+                            localLatest);
+                        warnings.Add(localWarning);
+                        Report(progress, Localization.M("aviso: {0}", "warning: {0}", localWarning));
+                    }
+                }
             }
 
             ProcessRunResult latest = await _dotnet.RunAsync(
@@ -298,6 +397,31 @@ namespace GTABridge.Studio.Core
         {
             if (progress != null)
                 progress.Report(line);
+        }
+
+        /// <summary>
+        /// Template parameter <c>--Artifacts</c> when the feed is not the default sibling
+        /// <c>..\artifacts</c> the template already adds on its own.
+        /// </summary>
+        private static string ArtifactsOverride(string parentDirectory, LocalPackageFeed localFeed)
+        {
+            if (localFeed == null || string.IsNullOrWhiteSpace(localFeed.Directory))
+                return null;
+
+            try
+            {
+                string sibling = Path.GetFullPath(Path.Combine(parentDirectory ?? string.Empty, "artifacts"))
+                    .TrimEnd('\\', '/');
+                string feed = Path.GetFullPath(localFeed.Directory).TrimEnd('\\', '/');
+                if (string.Equals(sibling, feed, StringComparison.OrdinalIgnoreCase))
+                    return null;
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException ||
+                                       ex is PathTooLongException)
+            {
+            }
+
+            return localFeed.Directory;
         }
 
         /// <summary>

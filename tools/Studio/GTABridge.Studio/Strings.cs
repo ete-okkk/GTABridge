@@ -168,6 +168,8 @@ namespace GTABridge.Studio
         public static string OpenEditorFailed => Localization.T("OpenEditorFailed");
         public static string DesignerOpened => Localization.T("DesignerOpened");
         public static string OpenDesignerFailed => Localization.T("OpenDesignerFailed");
+        public static string DesignerNoFormConfirm => Localization.T("DesignerNoFormConfirm");
+        public static string DesignerNewFormOpened => Localization.T("DesignerNewFormOpened");
         public static string DesignerFormTitle => Localization.T("DesignerFormTitle");
         public static string DesignerFormPrompt => Localization.T("DesignerFormPrompt");
         public static string ClosingGame => Localization.T("ClosingGame");

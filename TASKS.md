@@ -13,7 +13,13 @@
 > and the documents listed in the task. The full test contract is in
 > [`docs/pruebas-mimenu.md`](docs/pruebas-mimenu.md).
 
-## 0. State (2026-12-14)
+## 0. State (2026-12-16)
+
+- **Studio 0.4.1:** sees local `artifacts` (template + package source) so any new project resolves
+  the newest available `GTABridge.VC` (1.6.0 here), references the sibling `UiKit\UiKit.csproj`
+  (latest `UiKit.dll` in the designer output and deployed to the game), creates `MainForm` through
+  Designer `--new-form` when the project has no form, and finds the Designer packed in a sibling
+  `GTABridge.Designer-<version>` folder. 171/171 Studio tests and 181/181 Designer tests.
 
 - SDK **1.6.0** in the tree; last published release **1.0.5** (the 1.6.0 packages are in
   `artifacts/` for the next release).
