@@ -22,30 +22,33 @@
   `GTABridge.Designer-<version>` folder. Adds the **DevConsole** button (toolbar + Game tab):
   finds/launches the external viewer for the selected/running game (`--pid` when open) and
   shows a clear install hint when missing (9 `DevConsoleLauncherTests`). 181/181 Studio tests.
-- **DevConsole 0.4.0 implemented and verified in game (2026-12-17): Phases 1-5 closed and
-  almost all Phase 6 backlog done (only `eval` and remote attach remain).** External interactive
-  terminal tool: game-side host/protocol/queues/commands/panels/artifacts in
-  `GTABridge/Base/DevConsole*.cs` (net48/x86, zero new NuGet packages), viewer in
-  `tools/DevConsole/` (Core + Terminal.Gui 2.6.0, net10.0 x64 self-contained 35.9 MB zip).
-  0.2.0 added recording (`--record`), offline replay (`--replay`), HTML/text export, persistent
-  macros, metric sparklines and fixed pipe normalization. 0.3.0 added plugin panels and local
-  multi-instance selection (`--list`, `--pid`/`--pipe`). 0.4.0 adds artifact links:
-  `DevConsole.PublishArtifact(scope, name, kind, label, absolutePath)` (bounded 32, latest-wins),
-  optional `hello.logDir`, state `artifacts`, crash `crash-*` scanning, viewer **Artefactos**
-  section (9 sections), timeline path links + `Ctrl+O`, local `artifacts`/`open` commands with
-  allow-listed extensions (no exe/scripts) and HTML `file:///` links in exports.
-  Evidence: `gtabridge-2026-12-17_085952.log` (temporary `DevConsoleArtifactProbe.cs` publishing
-  `artifactprobe.shot`/`artifactprobe.status` and temporary `crash-20261217-000001`, removed
-  afterwards; `plugins: 1`, host/connect/disconnect, live selftest `sections=9 mode=live
-  events=11 state=Running panels=1 artifacts=11 export=ok ping=ok`, replay `mode=replay ...
-  panels=1 artifacts=11 export=ok ping=none`, 58-line archive with hello.logDir/panels/artifacts),
-  earlier `gtabridge-2026-12-16_234224.log` (panels/multi-instance),
-  `gtabridge-2026-12-16_230701.log` (record/replay/export) and
-  `gtabridge-2026-12-16_222635.log` (autotest commands=14, live Dashboard); 422 SDK tests
-  (16 DevConsoleTests), 19 Core tests, 181 Studio tests. Deliverables:
-  `artifacts/GTABridge.DevConsole-0.4.0.zip` and `artifacts/GTABridge.Studio-0.4.2.zip`
-  (+ `Documents\GTABridge-Setup` copies), `pack-console.ps1`, `docs/devconsole.md`,
-  `tools/DevConsole/README.md`.
+- **DevConsole 0.5.0 implemented and verified in game (2026-12-17): Phases 1-5 and all Phase 6
+  items except remote attach done.** External interactive terminal tool: game-side
+  host/protocol/queues/commands/panels/artifacts/eval in `GTABridge/Base/DevConsole*.cs`
+  (net48/x86, zero new NuGet packages), viewer in `tools/DevConsole/` (Core + Terminal.Gui
+  2.6.0, net10.0 x64 self-contained 35.9 MB zip). 0.2.0 added recording/replay, export,
+  macros and sparklines; 0.3.0 added plugin panels and local multi-instance selection; 0.4.0
+  added artifact links (`PublishArtifact`, `hello.logDir`, state `artifacts`, crash scanning,
+  viewer Artefactos section, allow-listed `artifacts`/`open`, timeline path links, HTML
+  `file:///`). 0.5.0 adds **opt-in C# eval**: `GTABRIDGE_DEVCONSOLE_EVAL=1` (default off,
+  WARN on start, `eval` capability in hello), `eval <expresion C#>` as a confirmed mutation
+  with an explicit arbitrary-code security warning, single-expression printable-ASCII screen
+  (`DevConsoleEvalScreener`, not a sandbox), out-of-process Roslyn compile on a background
+  thread (15 s timeout, diagnostics remapped to the expression line, no CodeDom fallback),
+  execution on the game thread (`GC`-safe), 20 s viewer timeout and `= value` results; also
+  fixes queue age timeout to use monotonic Stopwatch ticks instead of wall-clock UTC.
+  Evidence (final DLL + DevConsole 0.5.0 zip): `gtabridge-2026-12-17_100943.log` with
+  `GTABRIDGE_DEVCONSOLE_EVAL=1` (`eval enabled (opt-in)` warning, host pipe pid 2664,
+  `hooks: 11 | plugins: 0`, `eval started ... Player.Local.Health`, `eval compiled in 289 ms`,
+  `eval ok ... => = 100`, live selftest `sections=9 mode=live events=12 state=Running panels=0
+  artifacts=9 export=ok ping=ok eval=ok`, archive 61 lines with capability `eval` and
+  commandResult `lines:["= 100"]`); `gtabridge-2026-12-17_101026.log` disabled
+  (no eval warning, capability list without `eval`, selftest `... ping=ok eval=none`, archive
+  55 lines); 425 SDK tests (19 DevConsoleTests), 20 Core tests, 181 Studio tests.
+  Deliverables: `artifacts/GTABridge.DevConsole-0.5.0.zip` (35.9 MB, SHA-256
+  `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`) and
+  `artifacts/GTABridge.Studio-0.4.2.zip` (+ `Documents\GTABridge-Setup` copies),
+  `pack-console.ps1`, `docs/devconsole.md`, `tools/DevConsole/README.md`.
 - SDK **1.6.0** in the tree; last published release **1.0.5** (the 1.6.0 packages are in
   `artifacts/` for the next release).
 - **Phase 11 closed (2026-12-14): 11.1 console, 11.2 camera FOV/aim, 11.3 save-slot title,
@@ -155,18 +158,19 @@
       `CarTurretProbe` plugin (F8 arm/disarm, F9 report) stays outside the repo in
       `C:\Users\ete\Documents\GTABridge\CarTurretProbe`; no CarTurret API is shipped.
 
-**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.4.0 is
+**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.5.0 is
 implemented and verified in game on 2026-12-17 (Phases 1-5 plus recording/replay, export with
 artifact links, macros, metric sparklines, plugin panels, local multi-instance selection,
-crash/screenshot artifacts and the Studio DevConsole button; only `eval` and remote attach
-remain in the Phase 6 backlog listed below). The main implementation tasks are the wrapper/easy-layer gaps
+crash/screenshot artifacts, the Studio DevConsole button and the opt-in C# eval; only remote
+attach remains in the Phase 6 backlog listed below). The main implementation tasks are the wrapper/easy-layer gaps
 below, in this order; section 5 (P3, publication and maintenance) stays open in parallel.
 
-## GTABridge DevConsole - live external development terminal (implemented 2026-12-16/17, v0.4.0)
+## GTABridge DevConsole - live external development terminal (implemented 2026-12-16/17, v0.5.0)
 
-> **Status:** **Phases 1-5 and almost all Phase 6 items implemented and verified in game
-> (2026-12-17), version 0.4.0.** Remaining backlog: `eval` (needs explicit sandbox/opt-in
-> design) and remote attach across machines (needs authenticated transport design).
+> **Status:** **Phases 1-5 and all Phase 6 items except remote attach implemented and verified
+> in game (2026-12-17), version 0.5.0.** Remaining backlog: remote attach across machines
+> (needs authenticated transport design). `eval` shipped as an explicit opt-in, confirmed,
+> single-expression feature and is documented as not a security sandbox.
 > **Priority: P1 (closed).** This is the single source of truth for the external DevConsole:
 > a terminal development tool attached to a running GTABridge session, not a passive log tail.
 > Terminal.Gui lives **only in the external process** (net10.0 x64, published self-contained);
@@ -189,17 +193,21 @@ below, in this order; section 5 (P3, publication and maintenance) stays open in 
 > `GTABridge.DevConsole.<pid>` after stripping only `\\.\pipe\`), and added the Studio
 > **DevConsole** button (0.4.2); 0.3.0 adds plugin panels (`DevConsole.RegisterPanel`, state
 > `panels`, viewer Paneles section) and local multi-instance selection (`--list`, `--pid`/`--pipe`).
-> **Evidence:** `gtabridge-2026-12-17_085952.log` (`host started pipe=GTABridge.DevConsole.11568`,
-> temporary artifact probe `plugins: 1`, viewer connected/disconnected, live selftest
-> `sections=9 mode=live events=11 state=Running panels=1 artifacts=11 export=ok ping=ok`, replay
-> `mode=replay ... panels=1 artifacts=11 export=ok ping=none`, 58-line archive with `hello.logDir`
-> and panel/artifact payloads), `gtabridge-2026-12-16_234224.log` (panels + `--list` pid 12804),
-> `gtabridge-2026-12-16_230701.log` (record/replay/export), `gtabridge-2026-12-16_222635.log`
-> (`autotest PASS ... commands=14`, live Dashboard, `logs/devconsole-selftest.txt`), 422 SDK tests
-> (16 `DevConsoleTests`) + 19 Core tests + 181 Studio tests green, Release `-warnaserror`
-> green for SDK, viewer and Studio, `tools/Generator --check` up to date, deliverables
-> `artifacts/GTABridge.DevConsole-0.4.0.zip` (35.9 MB, SHA-256
-> `F41BF2FF88EBA84505C6BE5F9AA96940E3163F3948572763015592F459FF00B6`) and
+> **Evidence:** `gtabridge-2026-12-17_100943.log` (eval enabled opt-in: warning on start, host
+> pipe `GTABridge.DevConsole.2664`, `hooks: 11 | plugins: 0`, `eval started (opt-in C#):
+> Player.Local.Health`, `eval compiled in 289 ms`, `eval ok (compile 289 ms, run 0 ms) ... => =
+> 100`, live selftest `sections=9 ... state=Running panels=0 artifacts=9 export=ok ping=ok
+> eval=ok`, 61-line archive with `capabilities` including `eval` and commandResult `= 100`),
+> `gtabridge-2026-12-17_101026.log` (eval disabled: no warning, capabilities without `eval`,
+> selftest `... ping=ok eval=none`, 55-line archive), `gtabridge-2026-12-17_085952.log`
+> (0.4.0 artifact probe + panel + record/replay), `gtabridge-2026-12-16_234224.log` (panels +
+> `--list` pid 12804), `gtabridge-2026-12-16_230701.log` (record/replay/export),
+> `gtabridge-2026-12-16_222635.log` (`autotest PASS ... commands=14`, live Dashboard,
+> `logs/devconsole-selftest.txt`), 425 SDK tests (19 `DevConsoleTests`) + 20 Core tests + 181
+> Studio tests green, Release `-warnaserror` green for SDK, viewer and Studio,
+> `tools/Generator --check` up to date, deliverables
+> `artifacts/GTABridge.DevConsole-0.5.0.zip` (35.9 MB, SHA-256
+> `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`) and
 > `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
 > `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
 
@@ -308,10 +316,12 @@ Minimum sections and behavior:
   `*.net.dll`, so this folder is inert until launched). `pack-console.ps1` publishes a
   `GTABridge.DevConsole-<version>.zip`; add it to the release/Setup deliverables and update
   `Documents\GTABridge-Setup\README.txt` (new deliverable folder entry, verify `FileVersion` and
-  SHA-256 like Studio/Designer). The external tool has its own version `0.4.0`, independent of the
+  SHA-256 like Studio/Designer). The external tool has its own version `0.5.0`, independent of the
   SDK version, and shake-hands protocol `1`.
-- Do **not** use `SourceCompiler` or arbitrary `eval` in Phases 1-4. `eval`/REPL is a separate
-  Phase 6 backlog item requiring explicit safety review and a sandbox/opt-in design.
+- Do **not** use `SourceCompiler` or arbitrary `eval` in Phases 1-4. `eval` shipped in 0.5.0
+  only as an explicit opt-in (`GTABRIDGE_DEVCONSOLE_EVAL=1`), confirmed, single-expression
+  feature with an out-of-process Roslyn compile and a clear "not a security sandbox" warning;
+  keep it out of normal game paths and never enable it by default.
 - Do **not** put Terminal.Gui or Spectre.Console inside `GTABridge.dll`, do not remove the internal
   ANSI console, and do not make the game depend on the viewer being open.
 
@@ -522,7 +532,7 @@ Deliverables:
 **Acceptance:** all tests/builds `-warnaserror` green; zip deployable on a clean machine without
 the repo; docs exact; in-game evidence for each mode; fallback verified; deliverables refreshed.
 
-#### Phase 6 - Optional backlog after the core is closed (0.4.0 done 2026-12-17)
+#### Phase 6 - Optional backlog after the core is closed (0.5.0 done 2026-12-17)
 
 - [x] Record/replay sessions: `--record <archive>` (raw NDJSON wire transcript) and offline
       `--replay <archive>` read-only viewer mode with warnings for malformed lines.
@@ -545,9 +555,15 @@ the repo; docs exact; in-game evidence for each mode; fallback verified; deliver
       extraction + `Ctrl+O`, local `artifacts`/`open [indice|ruta]` with allow-listed extensions
       (directories/images/docs/log/dump/zip only; exe/bat/cmd/ps1 rejected) and HTML `file:///`
       links in exports; verified in game (`gtabridge-2026-12-17_085952.log`).
-- [ ] `eval` REPL / C# snippet execution: only with explicit sandbox/opt-in design, out-of-process
-      Roslyn or existing `SourceCompiler` policy, timeout and clear security warning; not part of
-      the core acceptance (intentionally not started).
+- [x] `eval` single-expression C# execution (opt-in, 0.5.0): `GTABRIDGE_DEVCONSOLE_EVAL=1`
+      default off, `eval` capability in `hello`, confirmed mutation (`F8` + arbitrary-C# warning),
+      `DevConsoleEvalScreener` single-line printable-ASCII guard rail (no statements/loops/lambdas/
+      `new`/IO/process/network/reflection/threading; explicitly not a sandbox), out-of-process
+      Roslyn compile on a background thread (15 s kill timeout, diagnostics remapped, no CodeDom
+      fallback, one compile/run at a time), execution on the game thread, 20 s viewer timeout,
+      `= value` results/8 KiB cap, compile/run log lines; verified enabled (`gtabridge-2026-12-17_100943.log`,
+      selftest `eval=ok`, `Player.Local.Health => = 100`) and disabled (`gtabridge-2026-12-17_101026.log`,
+      `eval=none`); queue timeout moved to monotonic ticks after observing UTC clock jumps.
 - [ ] Remote/Attach across machines (needs authenticated transport design).
 
 ### Verification matrix for an implementing agent
@@ -567,7 +583,8 @@ the repo; docs exact; in-game evidence for each mode; fallback verified; deliver
    checks when docs touch published site, and existing console tests unchanged.
 5. **No-go checks:** any new package in `GTABridge.dll`, any Terminal.Gui/Spectre reference in
    game process, any blocking pipe call on game thread, any command touching game memory off the
-   game thread, any change to plain log format, any arbitrary eval before Phase 6 review.
+   game thread, any change to plain log format, any eval that is enabled by default or bypasses
+   the opt-in/confirmation/screen/timeout guards.
 
 ## Main tasks - wrapper and easy-layer gaps (investigation 2026-12-14)
 

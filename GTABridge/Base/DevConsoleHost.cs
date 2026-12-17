@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.IO.Pipes;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -23,6 +24,7 @@ namespace GTABridge
         public int CommandQueueCapacity = DevConsoleProtocol.DefaultCommandQueueCapacity;
         public int ResultQueueCapacity = DevConsoleProtocol.DefaultResultQueueCapacity;
         public int CommandTimeoutMs = DevConsoleProtocol.DefaultCommandTimeoutMs;
+        public bool EvalEnabled;
         public int PipeWriteTimeoutMs = 100;
         public string SessionId;
         public string GameVersion;
@@ -74,6 +76,19 @@ namespace GTABridge
             new Dictionary<string, PluginCounter>(StringComparer.OrdinalIgnoreCase);
 
         private readonly ConcurrentQueue<string> _pongs = new ConcurrentQueue<string>();
+
+        private sealed class DevConsoleEvalReady
+        {
+            public string Id;
+            public string Expression;
+            public MethodInfo EntryPoint;
+            public long CompileMs;
+        }
+
+        private readonly object _evalSync = new object();
+        private bool _evalBusy;
+        private readonly ConcurrentQueue<DevConsoleEvalReady> _evalReady =
+            new ConcurrentQueue<DevConsoleEvalReady>();
 
         public DevConsoleHost(DevConsoleHostOptions options)
         {
@@ -166,6 +181,10 @@ namespace GTABridge
                 try { thread.Join(1000); } catch { }
             }
             try { _queue.ClearCommands(); } catch { }
+            lock (_evalSync)
+                _evalBusy = false;
+            DevConsoleEvalReady ignored;
+            while (_evalReady.TryDequeue(out ignored)) { }
         }
 
         #region Game-thread hooks
@@ -210,6 +229,7 @@ namespace GTABridge
                 catch { }
             }
 
+            DrainEvalReady();
             DrainOneCommand();
         }
 
@@ -221,13 +241,11 @@ namespace GTABridge
 
             try
             {
-                long nowUtcMs = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
-                long ageMs = nowUtcMs - request.EnqueuedUtcMs;
+                long ageMs = ElapsedMs(request.EnqueuedTicks);
                 if (ageMs > _options.CommandTimeoutMs)
                 {
                     Diagnostics.Warn("[DevConsole] command '" + request.Name + "' timed out before execution (age=" +
-                        ageMs + " ms, id=" + request.Id + ", enq=" + request.EnqueuedUtcMs +
-                        ", now=" + nowUtcMs + ")");
+                        ageMs + " ms, id=" + request.Id + ")");
                     _queue.EnqueueResult(new DevConsoleCommandResponse
                     {
                         Id = request.Id,
@@ -236,6 +254,12 @@ namespace GTABridge
                         Error = "command timed out after " + _options.CommandTimeoutMs + " ms",
                         DurationMs = ageMs > 0 ? ageMs : 0
                     });
+                    return;
+                }
+
+                if (IsEvalRequest(request.Name))
+                {
+                    HandleEvalRequest(request);
                     return;
                 }
 
@@ -258,6 +282,211 @@ namespace GTABridge
                 }
                 catch { }
             }
+        }
+
+        private static bool IsEvalRequest(string name)
+        {
+            return string.Equals(name, "eval", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Monotonic elapsed time since a command was enqueued. Wall-clock based age produced
+        /// false timeouts when the system UTC clock was adjusted; Stopwatch ticks cannot go
+        /// backwards or jump with time sync.
+        /// </summary>
+        private static long ElapsedMs(long startTicks)
+        {
+            if (startTicks <= 0)
+                return 0;
+            long nowTicks = Stopwatch.GetTimestamp();
+            if (nowTicks <= startTicks)
+                return 0;
+            double ms = (nowTicks - startTicks) * 1000.0 / Stopwatch.Frequency;
+            return ms > 0 ? (long)ms : 0;
+        }
+
+        private void EnqueueCommandError(string id, string error, long durationMs)
+        {
+            _queue.EnqueueResult(new DevConsoleCommandResponse
+            {
+                Id = id ?? string.Empty,
+                Ok = false,
+                Lines = new string[0],
+                Error = error ?? "command failed",
+                DurationMs = durationMs > 0 ? durationMs : 0
+            });
+        }
+
+        /// <summary>
+        /// Handles the opt-in <c>eval</c> command: validates confirmation and the expression
+        /// screen on the game thread, then compiles out of process on a background thread.
+        /// The compiled snippet runs on the next game-thread tick (see DrainEvalReady).
+        /// </summary>
+        private void HandleEvalRequest(DevConsoleCommandRequest request)
+        {
+            if (!_options.EvalEnabled)
+            {
+                EnqueueCommandError(request.Id,
+                    "eval is disabled (opt-in): start the game with GTABRIDGE_DEVCONSOLE_EVAL=1 " +
+                    "to allow C# expressions (arbitrary code with game privileges)", 0);
+                return;
+            }
+            if (!request.Confirmed)
+            {
+                EnqueueCommandError(request.Id,
+                    "command 'eval' runs arbitrary C# in the game process and requires confirmed=true", 0);
+                return;
+            }
+
+            string expression = string.Empty;
+            if (request.Args != null && request.Args.Length > 0)
+                expression = string.Join(" ", request.Args).Trim();
+
+            string validationError;
+            if (!DevConsoleEvalScreener.TryValidate(expression, out validationError))
+            {
+                Diagnostics.Warn("[DevConsole] eval rejected: " + validationError);
+                EnqueueCommandError(request.Id, "eval rejected: " + validationError, 0);
+                return;
+            }
+
+            bool playing = false;
+            try { playing = Game.IsPlaying; }
+            catch { playing = false; }
+            if (!playing)
+            {
+                EnqueueCommandError(request.Id, "command 'eval' needs a game in progress", 0);
+                return;
+            }
+
+            lock (_evalSync)
+            {
+                if (_evalBusy)
+                {
+                    EnqueueCommandError(request.Id,
+                        "eval is already compiling or running an expression; wait for it to finish", 0);
+                    return;
+                }
+                _evalBusy = true;
+            }
+
+            Diagnostics.Info("[DevConsole] eval started (opt-in C#): " +
+                DevConsoleProtocol.Truncate(expression, 240));
+            var thread = new Thread(delegate() { CompileEval(request.Id, expression); })
+            {
+                IsBackground = true,
+                Name = "GTABridge.DevConsole.EvalCompile"
+            };
+            thread.Start();
+        }
+
+        private void CompileEval(string id, string expression)
+        {
+            try
+            {
+                MethodInfo entryPoint;
+                string error;
+                long compileMs;
+                bool ok = DevConsoleEvalCompiler.Compile(expression, out entryPoint, out error,
+                    out compileMs);
+                if (_stopped)
+                {
+                    lock (_evalSync)
+                        _evalBusy = false;
+                    return;
+                }
+                if (!ok)
+                {
+                    Diagnostics.Warn("[DevConsole] eval compile failed (" +
+                        compileMs.ToString(CultureInfo.InvariantCulture) + " ms): " +
+                        DevConsoleProtocol.Truncate(error ?? "unknown", 400));
+                    lock (_evalSync)
+                        _evalBusy = false;
+                    EnqueueCommandError(id, error ?? "eval compile failed", compileMs);
+                    return;
+                }
+                Diagnostics.Info("[DevConsole] eval compiled in " +
+                    compileMs.ToString(CultureInfo.InvariantCulture) + " ms");
+                _evalReady.Enqueue(new DevConsoleEvalReady
+                {
+                    Id = id,
+                    Expression = expression,
+                    EntryPoint = entryPoint,
+                    CompileMs = compileMs
+                });
+            }
+            catch (Exception ex)
+            {
+                lock (_evalSync)
+                    _evalBusy = false;
+                Diagnostics.Warn("[DevConsole] eval compile failed: " + ex.Message);
+                EnqueueCommandError(id, "eval compile failed: " + ex.Message, 0);
+            }
+        }
+
+        /// <summary>Runs a compiled eval snippet on the game thread and enqueues its result.</summary>
+        private void DrainEvalReady()
+        {
+            DevConsoleEvalReady ready;
+            while (_evalReady.TryDequeue(out ready))
+            {
+                string text;
+                string error;
+                long runMs;
+                bool ok = DevConsoleEvalRunner.TryExecute(ready.EntryPoint, out text, out error,
+                    out runMs);
+                lock (_evalSync)
+                    _evalBusy = false;
+
+                long total = ready.CompileMs + runMs;
+                var response = new DevConsoleCommandResponse
+                {
+                    Id = ready.Id ?? string.Empty,
+                    Ok = ok,
+                    Lines = ok ? SplitResponseLines(text) : new string[0],
+                    Error = ok ? null : error,
+                    DurationMs = total > 0 ? total : 0
+                };
+                if (ok)
+                {
+                    Diagnostics.Info("[DevConsole] eval ok (compile " +
+                        ready.CompileMs.ToString(CultureInfo.InvariantCulture) + " ms, run " +
+                        runMs.ToString(CultureInfo.InvariantCulture) + " ms): " +
+                        DevConsoleProtocol.Truncate(ready.Expression, 120) + " => " +
+                        DevConsoleProtocol.Truncate(text, 240));
+                }
+                else
+                {
+                    Diagnostics.Warn("[DevConsole] eval error (compile " +
+                        ready.CompileMs.ToString(CultureInfo.InvariantCulture) + " ms, run " +
+                        runMs.ToString(CultureInfo.InvariantCulture) + " ms): " +
+                        DevConsoleProtocol.Truncate(ready.Expression, 120) + " => " +
+                        (error ?? "error"));
+                }
+                _queue.EnqueueResult(response);
+            }
+        }
+
+        private static string[] SplitResponseLines(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return new string[0];
+            string[] parts = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            if (parts.Length > 1)
+            {
+                bool any = false;
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    if (parts[i].Length > 0)
+                    {
+                        any = true;
+                        break;
+                    }
+                }
+                if (!any)
+                    return new string[0];
+            }
+            return parts;
         }
 
         public void OnLog(LogLevel level, string time, string source, string message)
@@ -588,7 +817,8 @@ namespace GTABridge
                 startedUtc,
                 _options.CollectState ? _options.StateHz : 0,
                 _options.ReplayCapacity,
-                logDirectory);
+                logDirectory,
+                _options.EvalEnabled);
 
             if (!WriteLine(connection, hello))
                 return;
@@ -825,7 +1055,7 @@ namespace GTABridge
                     Name = message.Name,
                     Args = message.Args ?? new string[0],
                     Confirmed = message.Confirmed,
-                    EnqueuedUtcMs = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds
+                    EnqueuedTicks = Stopwatch.GetTimestamp()
                 };
 
                 if (!_queue.TryEnqueueCommand(request))
@@ -1001,10 +1231,12 @@ namespace GTABridge
 
                     bool stateEnabled = !IsFalse(GetEnvironment("GTABRIDGE_DEVCONSOLE_STATE"));
                     bool autotest = IsTrue(GetEnvironment("GTABRIDGE_DEVCONSOLE_AUTOTEST"));
+                    bool evalEnabled = IsTrue(GetEnvironment("GTABRIDGE_DEVCONSOLE_EVAL"));
 
                     var options = new DevConsoleHostOptions
                     {
                         CollectState = stateEnabled,
+                        EvalEnabled = evalEnabled,
                         StateHz = DevConsoleProtocol.DefaultStateHz,
                         GameVersion = "VC 1.0 EN",
                         SessionId = Guid.NewGuid().ToString("N").Substring(0, 8),
@@ -1020,6 +1252,13 @@ namespace GTABridge
                     EnsureGameHandlers();
                     DevConsoleCommandRegistry.EnsureBuiltins();
                     host.Start();
+
+                    if (evalEnabled)
+                    {
+                        Diagnostics.Warn("[DevConsole] eval enabled (opt-in): C# expressions compile " +
+                            "out of process and run on the game thread with your user privileges; " +
+                            "keep GTABRIDGE_DEVCONSOLE_EVAL unset for normal use");
+                    }
 
                     string viewer = null;
                     string launchFailure = null;

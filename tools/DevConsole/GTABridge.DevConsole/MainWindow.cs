@@ -52,6 +52,9 @@ namespace GTABridge.DevConsole
         private int _selfTestSections;
         private string _selfTestError;
         private string _selfTestPing;
+        private string _selfTestEval;
+        private bool _selfTestEvalRequested;
+        private readonly Stopwatch _selfTestEvalWatch = Stopwatch.StartNew();
 
         private Label _header;
         private Label _status;
@@ -438,6 +441,8 @@ namespace GTABridge.DevConsole
                     sb.Append(" · ").Append(state.Fps.Value.ToString("0.0", CultureInfo.InvariantCulture)).Append(" fps");
             }
             sb.Append(" · ").Append(connText);
+            if (_model.EvalEnabled)
+                sb.Append(" · EVAL");
             sb.Append(' ');
             _header.Text = TextFormatting.Fit(sb.ToString(), ScreenCols);
             _header.SetNeedsDraw();
@@ -447,7 +452,9 @@ namespace GTABridge.DevConsole
         {
             if (_pendingMutation != null)
             {
-                _status.Text = " CONFIRMAR MUTACION: " + TextFormatting.Truncate(_pendingMutationText, Math.Max(10, ScreenCols - 46)) +
+                bool evalPending = string.Equals(_pendingMutation.Name, "eval", StringComparison.OrdinalIgnoreCase);
+                _status.Text = " " + (evalPending ? "CONFIRMAR EVAL C# ARBITRARIO: " : "CONFIRMAR MUTACION: ") +
+                    TextFormatting.Truncate(_pendingMutationText, Math.Max(10, ScreenCols - (evalPending ? 60 : 46))) +
                     "  [F8 confirmar · Esc cancelar]";
                 _status.SetScheme(_theme.FooterScheme);
                 _status.SetNeedsDraw();
@@ -573,6 +580,13 @@ namespace GTABridge.DevConsole
             {
                 if (_selfTest && string.Equals(completed.Name, "ping", StringComparison.OrdinalIgnoreCase))
                     _selfTestPing = result.Ok ? "ok" : "error";
+                if (_selfTest && string.Equals(completed.Name, "eval", StringComparison.OrdinalIgnoreCase))
+                {
+                    _selfTestEval = result.Ok ? "ok" : "error";
+                    ViewerLog.Write("viewer selftest eval " +
+                        (result.Ok ? "ok lines=" + string.Join(" | ", result.Lines ?? Array.Empty<string>())
+                            : "error: " + (result.Error ?? "?")));
+                }
                 AppendCommandOutput(result.Ok ? text : "ERROR: " + result.Error, result.Ok ? UiTone.Default : UiTone.Error);
                 AppendCommandOutput("  (" + result.DurationMs + " ms)", UiTone.Muted);
                 _lastCommandStatus = result.Ok ? "ok" : ("error: " + (result.Error ?? "?"));
@@ -644,6 +658,23 @@ namespace GTABridge.DevConsole
                 case 6:
                     SelectSection(Section.Commands, true);
                     SubmitCommandLine("ping");
+                    if (_selfTest && !_model.IsReplay && _model.EvalEnabled &&
+                        _model.State != null &&
+                        string.Equals(_model.State.GameState, "Running", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string evalId;
+                        string evalError;
+                        if (_model.TrySendCommand("eval", new[] { "Player.Local.Health" }, true, "commands",
+                            TimeSpan.FromSeconds(20), out evalId, out evalError))
+                        {
+                            _selfTestEvalRequested = true;
+                            _selfTestEvalWatch.Restart();
+                        }
+                        else
+                        {
+                            _selfTestEval = "error";
+                        }
+                    }
                     break;
                 case 7:
                     SelectSection(Section.Inspector, true);
@@ -655,6 +686,11 @@ namespace GTABridge.DevConsole
                     ToggleHelp();
                     break;
                 case 10:
+                    if (_selfTestEvalRequested && _selfTestEval == null &&
+                        _selfTestEvalWatch.ElapsedMilliseconds < 20000)
+                        return; // wait for the compiled eval result before exporting
+                    if (_selfTestEvalRequested && _selfTestEval == null)
+                        _selfTestEval = "timeout";
                     CloseHelp();
                     _selfTestSections = 9;
                     {
@@ -676,7 +712,8 @@ namespace GTABridge.DevConsole
                         " panels=" + (_model.State != null && _model.State.Panels != null ? _model.State.Panels.Count : 0) +
                         " artifacts=" + CollectArtifacts().Length +
                         " export=" + (_selfTestExport ?? "none") +
-                        " ping=" + (_selfTestPing ?? "none"));
+                        " ping=" + (_selfTestPing ?? "none") +
+                        " eval=" + (_selfTestEval ?? "none"));
                     RequestStop();
                     break;
             }

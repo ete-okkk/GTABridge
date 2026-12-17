@@ -12,39 +12,51 @@ and its methods call the binary's functions.
 
 ## Status (2026-12)
 
-- **DevConsole 0.4.0 (2026-12-17): external interactive development terminal implemented and
-  verified in game (Phases 1-5 closed; Phase 6 done except `eval`/remote).**
+- **DevConsole 0.5.0 (2026-12-17): external interactive development terminal implemented and
+  verified in game (Phases 1-5 closed; Phase 6 done except remote attach).**
   `GTABridge.dll` keeps `net48/x86` and zero new NuGet packages:
   `GTABridge/Base/DevConsole*.cs` add a bounded lock-guarded ring/metric/command queue, one
   background named-pipe writer (`\\.\pipe\GTABridge.DevConsole.<pid>`, NDJSON protocol 1),
   a guarded O(1) state collector (~4 Hz, carries `plugins`, `commands`, `panels`, `artifacts`),
-  game-thread command draining with 5 s timeout, `DevConsole` public API (`PublishMetric`,
-  `RegisterCommand`, `RegisterPanel`, `PublishArtifact`, `Event`) and builtins (`help`, `ping`,
-  `plugins [info]`, `player`, `inspect`, `tp`/`spawn` requiring `confirmed=true`, `hooks`, `env`,
-  `log tail`, `metrics`, `snapshot`). Env switches: `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`,
-  `GTABRIDGE_DEVCONSOLE_PATH`, `GTABRIDGE_DEVCONSOLE_STATE=0`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`;
-  auto launches `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` detached; internal ANSI
-  console and plain log files are unchanged. Viewer (`tools/DevConsole/`: Core + Terminal.Gui
-  2.6.0 net10.0 x64 self-contained, direct `System.Text.Json 11.0.1`): Dashboard, Eventos,
-  Plugins, Paneles, **Artefactos** (crash folders from `hello.logDir` + plugin screenshots/files,
-  `Enter`/`Ctrl+O`/`open` for allow-listed paths, no exe/scripts), Entidades, Comandos, Inspector,
-  Errores, F1 help, dark/light themes, `--ascii`, `--selftest`, settings in
+  game-thread command draining with a 5 s monotonic timeout, `DevConsole` public API
+  (`PublishMetric`, `RegisterCommand`, `RegisterPanel`, `PublishArtifact`, `Event`) and builtins
+  (`help`, `ping`, `plugins [info]`, `player`, `inspect`, `tp`/`spawn` requiring
+  `confirmed=true`, `hooks`, `env`, `log tail`, `metrics`, `snapshot`, opt-in `eval`). Env
+  switches: `GTABRIDGE_CONSOLE_HOST=auto|internal|external|off`, `GTABRIDGE_DEVCONSOLE_PATH`,
+  `GTABRIDGE_DEVCONSOLE_STATE=0`, `GTABRIDGE_DEVCONSOLE_AUTOTEST=1`,
+  `GTABRIDGE_DEVCONSOLE_EVAL=1` (opt-in, default off); auto launches
+  `<game>\GTABridge\DevConsole\GTABridge.DevConsole.exe` detached; internal ANSI console and
+  plain log files are unchanged. Viewer (`tools/DevConsole/`: Core + Terminal.Gui 2.6.0 net10.0
+  x64 self-contained, direct `System.Text.Json 11.0.1`): Dashboard, Eventos, Plugins, Paneles,
+  **Artefactos** (crash folders from `hello.logDir` + plugin screenshots/files,
+  `Enter`/`Ctrl+O`/`open` for allow-listed paths, no exe/scripts), Entidades, Comandos,
+  Inspector, Errores, F1 help, dark/light themes, `--ascii`, `--selftest`, settings in
   `%LOCALAPPDATA%\GTABridge\DevConsole`. 0.2.0 added `--record`/`--replay`, `export`/Ctrl+E,
   macros, metric sparklines and fixed host pipe normalization. 0.3.0 added plugin panels
   (`RegisterPanel`, state `panels`) and local multi-instance selection (`--list` + `--pid`/`--pipe`,
-  `PipeDiscovery` fix). 0.4.0 adds artifact links (`PublishArtifact`, optional `hello.logDir`, state
-  `artifacts`, bound 32/latest-wins), crash scanning, timeline path extraction/`Ctrl+O`, local
-  `artifacts`/`open` commands, 9 viewer sections and `file:///` artifact links in HTML/text exports.
-  Tests: 422 SDK (16 `DevConsoleTests`) + 19 Core + 181 Studio. Evidence:
-  `gtabridge-2026-12-17_085952.log` (temporary `DevConsoleArtifactProbe.cs` with
-  `artifactprobe.shot`/`artifactprobe.status` and temporary `crash-20261217-000001`, removed
-  afterwards; `plugins: 1`, host/connect/disconnect, live selftest `sections=9 mode=live
-  events=11 state=Running panels=1 artifacts=11 export=ok ping=ok`, replay `mode=replay ...
-  panels=1 artifacts=11 export=ok ping=none`, 58-line archive with `hello.logDir` and panel/artifact
-  payloads), `gtabridge-2026-12-16_234224.log` (panels/`--list` pid 12804),
+  `PipeDiscovery` fix). 0.4.0 added artifact links (`PublishArtifact`, optional `hello.logDir`,
+  state `artifacts`, bound 32/latest-wins), crash scanning, timeline path extraction/`Ctrl+O`,
+  local `artifacts`/`open` commands, 9 viewer sections and `file:///` artifact links in
+  HTML/text exports. 0.5.0 adds **opt-in single-expression C# eval**: disabled unless
+  `GTABRIDGE_DEVCONSOLE_EVAL=1` (WARN on start, `eval` capability in hello; viewer refuses
+  locally when absent), `eval` is a confirmed mutation with an arbitrary-C# warning, the raw
+  expression is screened by `DevConsoleEvalScreener` (single printable-ASCII expression; no
+  statements/loops/lambdas/`new`/IO/process/network/reflection/threading; **not a sandbox**),
+  compiled out of process by Roslyn on a background thread (`GTABridge.DevConsole.EvalCompile`,
+  same toolchain as `SourceCompiler`, 15 s kill timeout, diagnostics remapped, no CodeDom
+  fallback) and executed on the game thread (`DrainEvalReady`), 20 s viewer timeout, `= value`
+  results capped at 8 KiB; queue timeout now uses monotonic `Stopwatch` ticks (fixes false
+  timeouts from system UTC clock jumps). Tests: 425 SDK (19 `DevConsoleTests`) + 20 Core + 181
+  Studio. Evidence: `gtabridge-2026-12-17_100943.log` (eval enabled, host pid 2664,
+  `hooks: 11 | plugins: 0`, `eval started ... Player.Local.Health`, `eval compiled in 289 ms`,
+  `eval ok ... => = 100`, live selftest `sections=9 ... state=Running panels=0 artifacts=9
+  export=ok ping=ok eval=ok`, 61-line archive with capability `eval`), `gtabridge-2026-12-17_101026.log`
+  (eval disabled, no warning, capability list without `eval`, selftest `... ping=ok eval=none`,
+  55-line archive), `gtabridge-2026-12-17_085952.log` (0.4.0 artifact probe + panel + replay),
+  `gtabridge-2026-12-16_234224.log` (panels/`--list` pid 12804),
   `gtabridge-2026-12-16_230701.log` (record/replay/export), `gtabridge-2026-12-16_222635.log`
-  (autotest commands=14, live Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.4.0.zip`
-  (35.9 MB, SHA-256 `F41BF2FF88EBA84505C6BE5F9AA96940E3163F3948572763015592F459FF00B6`),
+  (autotest commands=14, live Dashboard). Deliverables: `artifacts/GTABridge.DevConsole-0.5.0.zip`
+  (35.9 MB, SHA-256 `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`),
   `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`) + Setup copies; docs
   `docs/devconsole.md`; packaging/CI `pack-console.ps1`, `release.ps1`, `.github/workflows/ci.yml`
@@ -643,7 +655,7 @@ tools/Generator/          ← generates GTABridge/Generated from tools/Generator
 tools/CommandGen/         ← generates the GTABridge.Gameplay catalog (natives, enums, models, zones, GXT)
 tools/Studio/             ← GTABridge Studio 0.4.2: Core (net8) + WinForms GUI (net8-windows) + tests
 tools/Designer/           ← GTABridge Designer 0.2.6: x86 net48 design host (Core + WinForms GUI + tests)
-tools/DevConsole/         ← GTABridge DevConsole 0.4.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests)
+tools/DevConsole/         ← GTABridge DevConsole 0.5.0: external Terminal.Gui net10.0 viewer (Core + viewer + tests, opt-in eval)
 packaging/ templates/     ← GTABridge.VC NuGet packages + dotnet new template
 docs/                     ← documentation (see index below); docs/web/ = published static site
 Directory.Build.props/.targets ← net48/x86/C# 7.3/version and Deploy target

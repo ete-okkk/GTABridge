@@ -7,6 +7,35 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **GTABridge DevConsole 0.5.0 (opt-in C# eval, 2026-12-17).**
+  SDK: `GTABRIDGE_DEVCONSOLE_EVAL=1` opts in (default off; a WARN is logged on host start
+  and `"eval"` is appended to `hello.capabilities`). `eval <expresion C#>` is a builtin
+  mutation requiring `confirmed=true` and a running game; the raw expression is preserved
+  verbatim and screened by `DevConsoleEvalScreener` (single printable-ASCII expression,
+  max 1,024 chars; rejects statements/blocks/loops/lambdas/`new`/interpolation/comments and
+  process/file/network/reflection/threading/environment/exit tokens; explicitly **not** a
+  security sandbox). `DevConsoleEvalCompiler` compiles on a named background thread with the
+  Roslyn toolchain discovered by `SourceCompiler` (same references, `GTABRIDGE_CSC` override,
+  15 s kill timeout, temp dir cleaned, diagnostics remapped to `eval(1,...)`, no CodeDom
+  fallback); `DevConsoleEvalRunner` executes on the game thread in `DrainEvalReady` (one
+  compile/run at a time), formats results as `= value` (invariant culture, `null`, 8 KiB cap)
+  and turns runtime exceptions into `eval runtime error: ...`. Queue age timeout now uses
+  monotonic `Stopwatch` ticks instead of wall-clock UTC (fixing false `command timed out`
+  results after system clock adjustments). Viewer 0.5.0: `eval` in the command catalog with
+  an explicit arbitrary-code security warning and `F8` confirmation, raw expression
+  extraction (`CommandCatalog.TryGetEvalExpression`, quotes preserved), local refusal when
+  the host lacks the `eval` capability, `EVAL` header badge, Dashboard warning, help text,
+  20 s eval timeout, selftest runs a confirmed `Player.Local.Health` eval when offered (waits
+  up to 20 s and logs `eval=ok|error|timeout|none`), help/confirm text updates.
+  Tests: 425 SDK (19 `DevConsoleTests`) + 20 Core + 181 Studio. Evidence (final DLL + zip):
+  `gtabridge-2026-12-17_100943.log` (eval enabled: opt-in warning, host pid 2664,
+  `hooks: 11 | plugins: 0`, `Player.Local.Health` compiled in 289 ms -> `= 100`, selftest
+  `sections=9 ... artifacts=9 export=ok ping=ok eval=ok`, 61-line archive with capability
+  `eval` and `lines:["= 100"]`), `gtabridge-2026-12-17_101026.log` (disabled: no warning,
+  capability list without `eval`, selftest `... ping=ok eval=none`, 55-line archive).
+  Deliverable: `artifacts/GTABridge.DevConsole-0.5.0.zip` (35.9 MB, SHA-256
+  `F79714B11FAB949F467A28102EEC15C9E1F83E5322126FF0EE9FC99426B7AB7B`). Remote attach across
+  machines remains backlog (needs authenticated transport design).
 - **GTABridge DevConsole 0.4.0 (artifact links: crash folders, screenshots and timeline links, 2026-12-17).**
   SDK: `DevConsole.PublishArtifact(scope, name, kind, label, absolutePath)` (no-scope overload)
   publishes screenshot/file links (max 32, same scope/name latest wins, absolute single-line

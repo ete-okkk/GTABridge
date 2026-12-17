@@ -50,6 +50,8 @@ namespace GTABridge
         public const int DefaultCommandTimeoutMs = 5000;
 
         public const string CapabilitiesJson = "[\"log\",\"state\",\"event\",\"metric\",\"command\"]";
+        public const string CapabilitiesWithEvalJson =
+            "[\"log\",\"state\",\"event\",\"metric\",\"command\",\"eval\"]";
 
         public static string PipeNameFor(int pid)
         {
@@ -197,7 +199,7 @@ namespace GTABridge
 
         public static string EncodeHello(string sessionId, int pid, string sdkVersion,
             string gameVersion, string startedUtc, int stateHz, int ringCapacity,
-            string logDirectory = null)
+            string logDirectory = null, bool evalEnabled = false)
         {
             var sb = new StringBuilder(256);
             sb.Append("{\"type\":\"hello\"");
@@ -209,7 +211,7 @@ namespace GTABridge
             AppendProperty(sb, "startedUtc", startedUtc);
             sb.Append(',');
             AppendString(sb, "capabilities");
-            sb.Append(':').Append(CapabilitiesJson);
+            sb.Append(':').Append(evalEnabled ? CapabilitiesWithEvalJson : CapabilitiesJson);
             AppendProperty(sb, "stateHz", stateHz);
             AppendProperty(sb, "ringCapacity", ringCapacity);
             if (!string.IsNullOrEmpty(logDirectory))

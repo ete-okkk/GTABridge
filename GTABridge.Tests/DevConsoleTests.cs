@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -434,6 +435,217 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void EvalScreenerAcceptsSingleExpressionsAndRejectsDangerousConstructs()
+        {
+            string error;
+            string[] allowed =
+            {
+                "1 + 1",
+                "Player.Local.Health",
+                "Player.Local.Position.X",
+                "\"hola mundo\".Length",
+                "Math.Max(1, 2)",
+                "(Player.Local.Health > 0) ? \"ok\" : \"no\"",
+                "Scripting.Invoke(0, 1, 2)"
+            };
+
+            foreach (string expression in allowed)
+            {
+                Assert.True(DevConsoleEvalScreener.TryValidate(expression, out error),
+                    expression + " -> " + error);
+            }
+
+            string[] rejected =
+            {
+                "",
+                "   ",
+                "1; 2",
+                "new object()",
+                "while (true) 1",
+                "for (int i = 0; i < 3; i++) i",
+                "x => x",
+                "typeof(int)",
+                "System.IO.File.ReadAllText(\"x\")",
+                "File.ReadAllText(\"x\")",
+                "Directory.Delete(\"x\")",
+                "Process.Start(\"cmd\")",
+                "Thread.Sleep(1)",
+                "Task.Run(() => 1)",
+                "Environment.Exit(0)",
+                "Console.WriteLine(1)",
+                "GetType()",
+                "new object().GetType()",
+                "$\"{1}\"",
+                "@\"x\"",
+                "1 /* comment */",
+                "1 // comment",
+                "global::System.Math.PI",
+                "\\u0046ile.ReadAllText(\"x\")",
+                "\"unterminated",
+                "'x",
+                "1\n+ 2",
+                "1\u00a0+ 2"
+            };
+            foreach (string expression in rejected)
+            {
+                Assert.False(DevConsoleEvalScreener.TryValidate(expression, out error),
+                    "must be rejected: " + expression);
+                Assert.False(string.IsNullOrEmpty(error));
+            }
+
+            string tooLong = new string('1', DevConsoleEvalScreener.MaxExpressionLength + 1);
+            Assert.False(DevConsoleEvalScreener.TryValidate(tooLong, out error));
+            Assert.Contains("too long", error);
+        }
+
+        [Fact]
+        public void EvalCompilerRunsSnippetOutOfProcessAndReportsCompileErrors()
+        {
+            string error;
+            long elapsed;
+            MethodInfo entry;
+            Assert.False(DevConsoleEvalCompiler.Compile("new object()", out entry, out error, out elapsed));
+            Assert.Contains("eval rejected", error);
+
+            if (SourceCompiler.LocateToolchain() == null)
+                return; // no Roslyn on this machine: only the screen path is testable
+
+            Assert.True(DevConsoleEvalCompiler.Compile("1 + 2 * 3", out entry, out error, out elapsed),
+                error ?? "compile failed");
+            Assert.NotNull(entry);
+            string text;
+            long runMs;
+            Assert.True(DevConsoleEvalRunner.TryExecute(entry, out text, out error, out runMs), error);
+            Assert.Equal("= 7", text);
+
+            Assert.True(DevConsoleEvalCompiler.Compile("\"hola\".ToUpper()", out entry, out error, out elapsed),
+                error ?? "compile failed");
+            Assert.True(DevConsoleEvalRunner.TryExecute(entry, out text, out error, out runMs), error);
+            Assert.Equal("= HOLA", text);
+
+            Assert.True(DevConsoleEvalCompiler.Compile("null", out entry, out error, out elapsed),
+                error ?? "compile failed");
+            Assert.True(DevConsoleEvalRunner.TryExecute(entry, out text, out error, out runMs), error);
+            Assert.Equal("= null", text);
+
+            // The SDK and gameplay namespaces are in scope for the snippet.
+            Assert.True(DevConsoleEvalCompiler.Compile("Player.Local.Health", out entry, out error, out elapsed),
+                error ?? "compile failed");
+            Assert.NotNull(entry);
+            Assert.True(DevConsoleEvalCompiler.Compile("Math.Round(2.5)", out entry, out error, out elapsed),
+                error ?? "compile failed");
+            Assert.True(DevConsoleEvalRunner.TryExecute(entry, out text, out error, out runMs), error);
+            Assert.Equal("= 2", text);
+
+            // Compiler diagnostics come back through the command error, remapped to the
+            // expression's own line 1 (the wrapper template is not exposed).
+            Assert.False(DevConsoleEvalCompiler.Compile("Player.Local.", out entry, out error, out elapsed));
+            Assert.Contains("eval compile failed", error);
+            Assert.Contains("CS", error);
+            Assert.Contains("eval(1,", error);
+
+            // Runtime exceptions become command errors instead of escaping the host.
+            Assert.True(DevConsoleEvalCompiler.Compile("((string)null).Length", out entry, out error, out elapsed),
+                error ?? "compile failed");
+            Assert.False(DevConsoleEvalRunner.TryExecute(entry, out text, out error, out runMs));
+            Assert.Contains("NullReferenceException", error);
+        }
+
+        [Fact]
+        public void EvalHostEnforcesOptInConfirmationAndExpressionScreen()
+        {
+            string pipe = UniquePipe("eval");
+            var options = NewOptions(pipe);
+            options.CollectState = false;
+            var host = new DevConsoleHost(options);
+            host.Start();
+            try
+            {
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "e-off",
+                    Name = "eval",
+                    Args = new[] { "1 + 1" },
+                    Confirmed = true,
+                    EnqueuedTicks = NowTicks()
+                });
+                host.DrainOneCommand();
+                DevConsoleCommandResponse[] results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.False(results[0].Ok);
+                Assert.Contains("disabled (opt-in)", results[0].Error);
+            }
+            finally
+            {
+                host.Stop();
+            }
+
+            options.EvalEnabled = true;
+            host = new DevConsoleHost(options);
+            host.Start();
+            try
+            {
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "e-unconfirmed",
+                    Name = "eval",
+                    Args = new[] { "1 + 1" },
+                    Confirmed = false,
+                    EnqueuedTicks = NowTicks()
+                });
+                host.DrainOneCommand();
+                DevConsoleCommandResponse[] results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.False(results[0].Ok);
+                Assert.Contains("requires confirmed=true", results[0].Error);
+
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "e-screen",
+                    Name = "eval",
+                    Args = new[] { "new", "object()" },
+                    Confirmed = true,
+                    EnqueuedTicks = NowTicks()
+                });
+                host.DrainOneCommand();
+                results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.False(results[0].Ok);
+                Assert.Contains("eval rejected", results[0].Error);
+
+                // Outside the game Game.IsPlaying is false: a valid snippet stays rejected
+                // until a game is actually running. No compile thread is started.
+                host.Queue.TryEnqueueCommand(new DevConsoleCommandRequest
+                {
+                    Id = "e-playing",
+                    Name = "eval",
+                    Args = new[] { "1 + 1" },
+                    Confirmed = true,
+                    EnqueuedTicks = NowTicks()
+                });
+                host.DrainOneCommand();
+                results = host.Queue.DrainResults();
+                Assert.Single(results);
+                Assert.False(results[0].Ok);
+                Assert.Contains("needs a game in progress", results[0].Error);
+            }
+            finally
+            {
+                host.Stop();
+            }
+
+            string hello = DevConsoleProtocol.EncodeHello("s1", 1, "1.6.0", "VC 1.0 EN",
+                "2026-12-17T10:00:00.000Z", 4, 512, @"C:\logs", true);
+            Assert.Contains("\"capabilities\":[\"log\",\"state\",\"event\",\"metric\",\"command\",\"eval\"]", hello);
+            Assert.Contains("\"logDir\":\"C:\\\\logs\"", hello);
+        }
+
+        private static long NowTicks()
+        {
+            return Stopwatch.GetTimestamp();
+        }
+
+        [Fact]
         public void PanelRegistryValidatesSnapshotsAndStateEncodesPanels()
         {
             DevConsolePanelRegistry.Clear();
@@ -719,7 +931,7 @@ namespace GTABridge.Tests
                     Name = "ping",
                     Args = new string[0],
                     Confirmed = false,
-                    EnqueuedUtcMs = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds - 5000
+                    EnqueuedTicks = Stopwatch.GetTimestamp() - Stopwatch.Frequency * 5
                 });
                 host.DrainOneCommand();
                 DevConsoleCommandResponse[] results = host.Queue.DrainResults();

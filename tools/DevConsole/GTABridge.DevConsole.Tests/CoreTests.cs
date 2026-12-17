@@ -47,6 +47,11 @@ namespace GTABridge.DevConsole.Tests
             Assert.Equal(@"C:\game\GTABridge\logs",
                 Assert.IsType<HelloMessage>(message).LogDirectory);
 
+            Assert.True(DevConsoleParser.TryParse(
+                helloLine.Replace("\"command\"]", "\"command\",\"eval\"]"),
+                out message, out error));
+            Assert.Contains("eval", Assert.IsType<HelloMessage>(message).Capabilities);
+
             string logLine = "{\"type\":\"log\",\"seq\":41,\"time\":\"14:32:10.120\",\"level\":\"Warn\"," +
                 "\"source\":\"Demo\",\"message\":\"Model not loaded\"}";
             Assert.True(DevConsoleParser.TryParse(logLine, out message, out error));
@@ -347,6 +352,44 @@ namespace GTABridge.DevConsole.Tests
             Assert.Contains("ped", CommandCatalog.Complete("inspect p"));
             Assert.Equal("player ", CommandCatalog.ApplyCompletion("pla", null));
             Assert.Equal("mymod.status ", CommandCatalog.ApplyCompletion("mymod.st", new[] { "mymod.status" }));
+        }
+
+        [Fact]
+        public void CatalogDescribesOptInEvalAndValidatesExpressionLimits()
+        {
+            Assert.True(CommandCatalog.IsMutation("eval"));
+            CommandSpec eval = CommandCatalog.Find("eval");
+            Assert.NotNull(eval);
+            Assert.False(eval.LocalOnly);
+            string help = CommandCatalog.FormatHelp("eval");
+            Assert.Contains("GTABRIDGE_DEVCONSOLE_EVAL=1", help);
+            Assert.Contains("C# arbitrario", help);
+            Assert.Contains("sandbox", help, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("GTABRIDGE_DEVCONSOLE_EVAL=1", CommandCatalog.FormatHelp());
+            Assert.Equal(new[] { "eval" }, CommandCatalog.Complete("ev"));
+
+            ParsedCommand command;
+            string error;
+            Assert.True(CommandLineParser.TryParse("eval 1 + 1", out command, out error));
+            Assert.True(CommandCatalog.TryValidate(command, out error));
+
+            Assert.True(CommandLineParser.TryParse("eval", out command, out error));
+            Assert.False(CommandCatalog.TryValidate(command, out error));
+            Assert.Contains("usage: eval <expresion C#>", error);
+
+            Assert.True(CommandLineParser.TryParse("eval " + new string('x', CommandCatalog.EvalMaxExpressionLength + 1),
+                out command, out error));
+            Assert.False(CommandCatalog.TryValidate(command, out error));
+            Assert.Contains("too long", error);
+
+            string expression;
+            Assert.True(CommandCatalog.TryGetEvalExpression("eval \"hola mundo\".Length", out expression));
+            Assert.Equal("\"hola mundo\".Length", expression);
+            Assert.True(CommandCatalog.TryGetEvalExpression("EVAL  1 + 1", out expression));
+            Assert.Equal("1 + 1", expression);
+            Assert.True(CommandCatalog.TryGetEvalExpression("eval", out expression));
+            Assert.Equal(string.Empty, expression);
+            Assert.False(CommandCatalog.TryGetEvalExpression("evaluate x", out expression));
         }
 
         [Fact]

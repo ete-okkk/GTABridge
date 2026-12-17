@@ -42,7 +42,7 @@ namespace GTABridge
         public string Name;
         public string[] Args;
         public bool Confirmed;
-        public long EnqueuedUtcMs;
+        public long EnqueuedTicks;
     }
 
     internal sealed class DevConsoleCommandResponse

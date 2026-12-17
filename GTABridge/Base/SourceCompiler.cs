@@ -91,7 +91,7 @@ namespace GTABridge
 
         #region Roslyn toolchain discovery
         /// <summary>How to start an out-of-process C# compiler.</summary>
-        private sealed class Toolchain
+        internal sealed class Toolchain
         {
             /// <summary>Executable to start (<c>csc.exe</c> or <c>dotnet.exe</c>).</summary>
             public readonly string FileName;
@@ -125,6 +125,21 @@ namespace GTABridge
                 Toolchain toolchain = Locate();
                 return toolchain != null ? toolchain.Description : "CodeDom (C# 5)";
             }
+        }
+
+        /// <summary>
+        /// Compiler toolchain discovery shared with other out-of-process compilation paths
+        /// (the DevConsole <c>eval</c> command). Returns null when no Roslyn is installed.
+        /// </summary>
+        internal static Toolchain LocateToolchain()
+        {
+            return Locate();
+        }
+
+        /// <summary>Framework + SDK references a compiled snippet/plugin needs.</summary>
+        internal static IEnumerable<string> CompilationReferences()
+        {
+            return References();
         }
 
         private static Toolchain Locate()
@@ -360,9 +375,12 @@ namespace GTABridge
                 yield return sdkLocation;
         }
 
-        private static int RunCompiler(Toolchain toolchain, string arguments, string workingDirectory,
-            out string output)
+        internal static int RunCompiler(Toolchain toolchain, string arguments, string workingDirectory,
+            out string output, int timeoutMilliseconds = CompilerTimeoutMilliseconds)
         {
+            if (timeoutMilliseconds <= 0)
+                timeoutMilliseconds = CompilerTimeoutMilliseconds;
+
             var startInfo = new ProcessStartInfo(toolchain.FileName)
             {
                 Arguments = toolchain.ArgumentPrefix.Length == 0
@@ -385,7 +403,7 @@ namespace GTABridge
                 Task<string> standardOutput = process.StandardOutput.ReadToEndAsync();
                 Task<string> standardError = process.StandardError.ReadToEndAsync();
 
-                if (!process.WaitForExit(CompilerTimeoutMilliseconds))
+                if (!process.WaitForExit(timeoutMilliseconds))
                 {
                     try
                     {
@@ -396,7 +414,7 @@ namespace GTABridge
                         // Already gone.
                     }
                     throw new TimeoutException("the compiler did not finish in " +
-                        (CompilerTimeoutMilliseconds / 1000) + " s.");
+                        (timeoutMilliseconds / 1000) + " s.");
                 }
 
                 output = standardOutput.Result + standardError.Result;

@@ -89,6 +89,24 @@ namespace GTABridge.DevConsole
                     return _hello != null ? _hello.LogDirectory : null;
             }
         }
+        /// <summary>True when the connected host advertises the opt-in 'eval' capability.</summary>
+        public bool EvalEnabled
+        {
+            get
+            {
+                lock (_sync)
+                {
+                    if (_hello == null || _hello.Capabilities == null)
+                        return false;
+                    for (int i = 0; i < _hello.Capabilities.Length; i++)
+                    {
+                        if (string.Equals(_hello.Capabilities[i], "eval", StringComparison.OrdinalIgnoreCase))
+                            return true;
+                    }
+                    return false;
+                }
+            }
+        }
         public EventHistory History => _history;
         public int GapCount => _client != null ? _client.GapCount : 0;
         public int ReconnectCount => _client != null ? _client.ReconnectCount : 0;

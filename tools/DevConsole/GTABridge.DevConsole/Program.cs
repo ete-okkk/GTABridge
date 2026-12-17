@@ -61,7 +61,7 @@ namespace GTABridge.DevConsole
 
     internal static class Program
     {
-        private const string ViewerVersion = "0.4.0";
+        private const string ViewerVersion = "0.5.0";
 
         private static int Main(string[] args)
         {

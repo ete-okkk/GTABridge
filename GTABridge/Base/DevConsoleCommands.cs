@@ -32,6 +32,7 @@ namespace GTABridge
             Register("log", "Lee las ultimas lineas del log de archivo (log tail [n])", false, LogTail);
             Register("metrics", "Lista las metricas publicadas por el SDK y los plugins", false, Metrics);
             Register("snapshot", "Exporta un snapshot de texto de la sesion", false, Snapshot);
+            Register("eval", "Evalua una expresion C# (opt-in GTABRIDGE_DEVCONSOLE_EVAL=1; codigo arbitrario; requiere confirmed=true)", true, Eval);
         }
 
         private static void Register(string name, string summary, bool mutation,
@@ -411,8 +412,9 @@ namespace GTABridge
             {
                 "GTABRIDGE_CONSOLE_HOST", "GTABRIDGE_CONSOLE", "GTABRIDGE_CONSOLE_STYLE",
                 "GTABRIDGE_DEVCONSOLE_STATE", "GTABRIDGE_DEVCONSOLE_AUTOTEST",
-                "GTABRIDGE_DEVCONSOLE_PATH", "GTABRIDGE_LOG", "GTABRIDGE_LOGLEVEL",
-                "GTABRIDGE_LOGDIR", "GTABRIDGE_SAFEMODE", "GTABRIDGE_DISABLE", "NO_COLOR"
+                "GTABRIDGE_DEVCONSOLE_EVAL", "GTABRIDGE_DEVCONSOLE_PATH", "GTABRIDGE_LOG",
+                "GTABRIDGE_LOGLEVEL", "GTABRIDGE_LOGDIR", "GTABRIDGE_SAFEMODE",
+                "GTABRIDGE_DISABLE", "NO_COLOR"
             };
             foreach (string name in names)
             {
@@ -473,6 +475,15 @@ namespace GTABridge
         private static string Metrics(string[] args)
         {
             return string.Join(Environment.NewLine, DevConsoleRuntime.GetMetricsLines());
+        }
+
+        private static string Eval(string[] args)
+        {
+            // The host intercepts 'eval' before the synchronous registry (compilation is
+            // asynchronous and out of process); reaching this handler means no host ran it.
+            throw new InvalidOperationException(
+                "eval is handled asynchronously by the DevConsole host; use the viewer command " +
+                "'eval <expresion>' with GTABRIDGE_DEVCONSOLE_EVAL=1 and confirmed=true");
         }
 
         private static string Snapshot(string[] args)

@@ -177,8 +177,12 @@ namespace GTABridge.DevConsole
             if (conn != ConnectionState.Connected && !string.IsNullOrEmpty(_model.ConnectionError))
                 add("  conexion: " + _model.ConnectionError, conn == ConnectionState.ProtocolMismatch ? UiTone.Error : UiTone.Warn);
             if (hello != null)
+            {
                 add("  capacidades: " + string.Join(", ", hello.Capabilities) + "  ·  stateHz " + hello.StateHz +
                     "  ·  replay " + hello.RingCapacity, UiTone.Muted);
+                if (_model.EvalEnabled)
+                    add("  AVISO: capability eval activa (opt-in) - C# arbitrario en el juego; confirma cada eval con F8", UiTone.Warn);
+            }
             add("", UiTone.Default);
 
             add("JUEGO", UiTone.Accent);
@@ -1008,7 +1012,19 @@ namespace GTABridge.DevConsole
 
             ParsedCommand command;
             string error;
-            if (!CommandLineParser.TryParse(line, out command, out error))
+            string evalExpression;
+            if (CommandCatalog.TryGetEvalExpression(line, out evalExpression))
+            {
+                // The C# expression is kept verbatim (quotes and spacing included): the shell
+                // tokenizer would strip the quotes a C# string literal needs.
+                command = new ParsedCommand
+                {
+                    Name = "eval",
+                    Raw = line,
+                    Args = evalExpression.Length == 0 ? Array.Empty<string>() : new[] { evalExpression }
+                };
+            }
+            else if (!CommandLineParser.TryParse(line, out command, out error))
             {
                 AppendCommandOutput("ERROR: " + error, UiTone.Error);
                 RefreshCommandsOutput();
@@ -1060,6 +1076,22 @@ namespace GTABridge.DevConsole
 
             if (CommandCatalog.IsMutation(command.Name))
             {
+                if (string.Equals(command.Name, "eval", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!_model.IsReplay && _model.Hello != null && !_model.EvalEnabled)
+                    {
+                        AppendCommandOutput("ERROR: eval esta deshabilitado en el host (opt-in). Arranca el juego con GTABRIDGE_DEVCONSOLE_EVAL=1; ejecuta C# arbitrario con los privilegios del usuario.", UiTone.Error);
+                        RefreshCommandsOutput();
+                        return;
+                    }
+                    _pendingMutation = command;
+                    _pendingMutationText = line;
+                    AppendCommandOutput("AVISO DE SEGURIDAD: eval compila y ejecuta C# arbitrario en el proceso del juego con tus privilegios. Solo con opt-in (GTABRIDGE_DEVCONSOLE_EVAL=1).", UiTone.Warn);
+                    AppendCommandOutput("EVAL C# pendiente: " + line + "  -> pulsa F8 para confirmar o Esc para cancelar.", UiTone.Warn);
+                    RefreshCommandsOutput();
+                    UpdateFooter();
+                    return;
+                }
                 _pendingMutation = command;
                 _pendingMutationText = line;
                 AppendCommandOutput("MUTACION pendiente: " + line + "  -> pulsa F8 para confirmar o Esc para cancelar.", UiTone.Warn);
@@ -1084,14 +1116,19 @@ namespace GTABridge.DevConsole
         {
             string id;
             string error;
+            TimeSpan timeout = string.Equals(command.Name, "eval", StringComparison.OrdinalIgnoreCase)
+                ? TimeSpan.FromSeconds(20)
+                : TimeSpan.FromSeconds(5);
             if (!_model.TrySendCommand(command.Name, command.Args, confirmed, "commands",
-                TimeSpan.FromSeconds(5), out id, out error))
+                timeout, out id, out error))
             {
                 AppendCommandOutput("ERROR: " + (error ?? "not connected"), UiTone.Error);
                 return;
             }
             _lastCommandStatus = "enviado " + command.Name + " (" + id + ")";
-            SetStatus("Ejecutando " + command.Name + "...", UiTone.Info);
+            SetStatus(string.Equals(command.Name, "eval", StringComparison.OrdinalIgnoreCase)
+                ? "Compilando y ejecutando eval C# (opt-in)..."
+                : "Ejecutando " + command.Name + "...", UiTone.Info);
         }
 
         private void ConfirmPendingMutation()
@@ -1453,6 +1490,8 @@ namespace GTABridge.DevConsole
             add("  export [html|text] [ruta]  exporta la timeline (Ctrl+E = HTML por defecto)", UiTone.Default);
             add("  macro <nombre> = <comando...>, macros, run <nombre>, @<nombre>, unmacro <nombre>", UiTone.Default);
             add("  artifacts lista crashes/capturas; open [indice|ruta] abre un artefacto permitido", UiTone.Default);
+            add("  eval <expresion C#>  opt-in del host (GTABRIDGE_DEVCONSOLE_EVAL=1); requiere F8 y ejecuta", UiTone.Warn);
+            add("      C# arbitrario con tus privilegios; una sola expresion, sin IO/reflection/threads", UiTone.Warn);
             add("", UiTone.Default);
             add("COMANDOS", UiTone.Accent);
             foreach (string line in CommandCatalog.FormatHelp().Split('\n'))

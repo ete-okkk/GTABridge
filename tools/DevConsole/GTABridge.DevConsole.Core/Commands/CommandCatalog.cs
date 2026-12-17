@@ -138,6 +138,8 @@ namespace GTABridge.DevConsole.Core.Commands
     /// </summary>
     public static class CommandCatalog
     {
+        public const int EvalMaxExpressionLength = 1024;
+
         private static readonly CommandSpec[] Builtins =
         {
             new CommandSpec { Name = "help", Usage = "help [comando]", MinArgs = 0, MaxArgs = 1,
@@ -164,6 +166,8 @@ namespace GTABridge.DevConsole.Core.Commands
                 Summary = "Lista las metricas publicadas por el SDK y los plugins" },
             new CommandSpec { Name = "snapshot", Usage = "snapshot [ruta]", MinArgs = 0, MaxArgs = 1,
                 Summary = "Exporta el estado y el historial de la sesion" },
+            new CommandSpec { Name = "eval", Usage = "eval <expresion C#>", MinArgs = 1, MaxArgs = 64,
+                Mutation = true, Summary = "Evalua una expresion C# (opt-in; codigo arbitrario, requiere confirmacion)" },
             new CommandSpec { Name = "clear", Usage = "clear", MinArgs = 0, MaxArgs = 0,
                 LocalOnly = true, Summary = "Limpia la vista de eventos (no borra el log del juego)" },
             new CommandSpec { Name = "export", Usage = "export [html|text] [ruta]", MinArgs = 0, MaxArgs = 2,
@@ -190,6 +194,25 @@ namespace GTABridge.DevConsole.Core.Commands
             foreach (CommandSpec spec in Builtins)
                 map[spec.Name] = spec;
             return map;
+        }
+
+        /// <summary>
+        /// Detects the raw <c>eval ...</c> command line and returns the C# expression verbatim
+        /// (quotes and spacing preserved: the shell parser would strip C# string delimiters).
+        /// </summary>
+        public static bool TryGetEvalExpression(string line, out string expression)
+        {
+            expression = null;
+            string trimmed = (line ?? string.Empty).Trim();
+            if (trimmed.Length == 0)
+                return false;
+            int i = 0;
+            while (i < trimmed.Length && !char.IsWhiteSpace(trimmed[i]))
+                i++;
+            if (!string.Equals(trimmed.Substring(0, i), "eval", StringComparison.OrdinalIgnoreCase))
+                return false;
+            expression = trimmed.Substring(i).Trim();
+            return true;
         }
 
         public static IReadOnlyList<CommandSpec> All => Builtins;
@@ -242,6 +265,25 @@ namespace GTABridge.DevConsole.Core.Commands
                     }
                 }
             }
+            if (string.Equals(command.Name, "eval", StringComparison.OrdinalIgnoreCase))
+            {
+                string expression = string.Join(" ", command.Args ?? Array.Empty<string>()).Trim();
+                if (expression.Length == 0)
+                {
+                    error = "usage: " + spec.Usage;
+                    return false;
+                }
+                if (expression.Length > EvalMaxExpressionLength)
+                {
+                    error = "eval expression is too long (max " + EvalMaxExpressionLength + " characters)";
+                    return false;
+                }
+                if (expression.IndexOf('\n') >= 0 || expression.IndexOf('\r') >= 0)
+                {
+                    error = "eval accepts a single-line expression";
+                    return false;
+                }
+            }
             return true;
         }
 
@@ -252,8 +294,19 @@ namespace GTABridge.DevConsole.Core.Commands
                 CommandSpec spec = Find(commandName);
                 if (spec == null)
                     return "No hay ayuda local para '" + commandName + "' (puede ser un comando de plugin).";
-                return spec.Usage + Environment.NewLine + "  " + spec.Summary +
-                    (spec.Mutation ? Environment.NewLine + "  Cambia el estado del juego: pide confirmacion." : string.Empty);
+                var detail = new StringBuilder();
+                detail.Append(spec.Usage).AppendLine().Append("  ").Append(spec.Summary);
+                if (spec.Mutation)
+                    detail.AppendLine().Append("  Cambia el estado del juego: pide confirmacion.");
+                if (string.Equals(spec.Name, "eval", StringComparison.OrdinalIgnoreCase))
+                {
+                    detail.AppendLine().AppendLine(
+                        "  AVISO: ejecuta C# arbitrario en el proceso del juego con tus privilegios.");
+                    detail.AppendLine("  Requiere opt-in en el host: GTABRIDGE_DEVCONSOLE_EVAL=1 al arrancar el juego.");
+                    detail.AppendLine("  Una sola expresion; sin bloques, bucles, lambdas, new, IO, reflection ni threads.");
+                    detail.AppendLine("  El filtro evita errores comunes, no es un sandbox de seguridad.");
+                }
+                return detail.ToString().TrimEnd();
             }
 
             var sb = new StringBuilder();
@@ -272,6 +325,8 @@ namespace GTABridge.DevConsole.Core.Commands
             sb.AppendLine("Exportar: export [html|text] [ruta] (por defecto HTML en %LOCALAPPDATA%\\GTABridge\\DevConsole\\exports).");
             sb.AppendLine("Macros: macro <nombre> = <comando...>  |  macros  |  run <nombre>  |  @<nombre>  |  unmacro <nombre>.");
             sb.AppendLine("Artefactos: artifacts lista crashes/capturas  |  open [indice|ruta] (solo carpetas/imagenes/log/dump).");
+            sb.AppendLine("Eval C# (opt-in): eval <expresion>  |  requiere GTABRIDGE_DEVCONSOLE_EVAL=1 en el juego y F8.");
+            sb.AppendLine("  Ejecuta codigo arbitrario con tus privilegios; solo una expresion, sin IO/reflection/threads.");
             sb.AppendLine("Comandos de plugins: registrados con DevConsole.RegisterCommand(scope, name, ...) y");
             sb.AppendLine("visibles al escribir su nombre (por ejemplo mymod.status). Tab completa.");
             sb.AppendLine("Teclas: F1 ayuda  F2 seguir  F3 errores  Ctrl+K comandos  / buscar  Q salir");

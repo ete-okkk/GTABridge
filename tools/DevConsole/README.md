@@ -1,10 +1,29 @@
-# GTABridge DevConsole 0.4.0
+# GTABridge DevConsole 0.5.0
 
 External interactive development terminal for a running **GTABridge** session on
 **GTA Vice City 1.0 EN**. It connects to the game through a local named pipe and shows live
 logs, game state, plugins, metrics, entity inspection and a command REPL. It is a separate
 process (`net10.0 x64`, self-contained in the zip, Terminal.Gui 2.6.0), so `gta-vc.exe` keeps
 its `net48/x86` runtime with no new dependencies.
+
+## Opt-in C# eval (0.5.0)
+
+`eval <expresion C#>` is **disabled by default** and is not a sandbox. The host only accepts
+it when the game is started with `GTABRIDGE_DEVCONSOLE_EVAL=1` (the viewer advertises the
+`eval` capability only then). Confirming with `F8` compiles a single C# expression with
+out-of-process Roslyn (same toolchain as `SourceCompiler`, 15 s compile timeout) and runs it
+on the game thread with your user privileges. The expression has `System`, `System.Linq`,
+`GTABridge`, `GTABridge.Gameplay` and `GTABridge.ViceCity` in scope:
+
+```text
+eval Player.Local.Health            -> = 100
+eval "hola".ToUpper()               -> = HOLA
+eval 1 + 2 * 3                      -> = 7
+```
+
+The screen rejects statements, loops, lambdas, `new`, IO, process/network, reflection and
+threading APIs and non-ASCII escapes, but it is a guard rail, **not** a security boundary:
+trusted local development only. Keep `GTABRIDGE_DEVCONSOLE_EVAL` unset for normal play.
 
 ## Install
 
@@ -27,8 +46,9 @@ GTABridge.DevConsole.exe --theme light --ascii
 ```
 
 Options: `--pipe <name>`, `--pid <pid>`, `--list`, `--record <archivo>`, `--replay <archivo>`,
-`--theme dark|light`, `--ascii`, `--unicode`, `--selftest` (cycles every section, runs a
-local export and exits), `--help`, `--version`. Theme and Unicode preference are saved in
+`--theme dark|light`, `--ascii`, `--unicode`, `--selftest` (cycles every section, sends
+`ping`, runs a confirmed eval when the host offers the opt-in `eval` capability, exports to a
+temporary HTML and exits), `--help`, `--version`. Theme and Unicode preference are saved in
 `%LOCALAPPDATA%\GTABridge\DevConsole\settings.json`; CLI flags win. Macros live in
 `%LOCALAPPDATA%\GTABridge\DevConsole\macros.json`, default exports in
 `%LOCALAPPDATA%\GTABridge\DevConsole\exports\`, and viewer diagnostics in `viewer.log`.
@@ -45,7 +65,7 @@ disables the host; `internal` starts the host without auto-launching the viewer.
 | `F2` | Follow / pause auto-scroll in Eventos |
 | `F3` | Toggle errors-only filter |
 | `F4` | Cycle plugin filter |
-| `F8` | Confirm a pending mutation (`tp`, `spawn`) |
+| `F8` | Confirm a pending mutation (`tp`, `spawn`, `eval`) |
 | `Esc` | Cancel mutation / close help / back to sidebar |
 | `Ctrl+K` | Jump to Comandos and focus the input |
 | `Ctrl+E` | Export the current session timeline to HTML |
@@ -71,7 +91,9 @@ header and footer show `REPLAY`, and commands are rejected without touching the 
 
 `help [comando]`, `ping`, `plugins [info <id>]`, `player`, `inspect player|nearest <ped|car|object>|<ped|car|object> <handle>`,
 `tp <x> <y> <z>` *(mutation)*, `spawn <modelo> [x y z]` *(mutation)*, `hooks`, `env`,
-`log tail [n]`, `metrics`, `snapshot [ruta]`.
+`log tail [n]`, `metrics`, `snapshot [ruta]`, `eval <expresion C#>` *(mutation, opt-in
+`GTABRIDGE_DEVCONSOLE_EVAL=1`, arbitrary C# with game privileges; single expression, compiled
+out of process with Roslyn and executed on the game thread; F8 confirmation required)*.
 
 Viewer-local commands (never sent to the game):
 
@@ -84,7 +106,12 @@ Viewer-local commands (never sent to the game):
   confirmation. Macros can call built-ins, plugin commands and other macros (depth limit 4).
 
 Mutations are never executed directly from the UI: the viewer asks for `F8` confirmation and
-sends `confirmed:true`; the SDK still validates arguments, game state and pointers.
+sends `confirmed:true`; the SDK still validates arguments, game state and pointers. For `eval`
+the confirmation carries an explicit arbitrary-C# warning, the host refuses it without the
+opt-in switch and `confirmed:true`, and the viewer refuses to offer it when the host does not
+advertise the `eval` capability. The expression screen (single line, printable ASCII, no
+statements/loops/lambdas/IO/process/network/reflection/threading) is not a security sandbox:
+only enable eval on a machine and session you control.
 
 ## Recording, replay and export
 
@@ -150,10 +177,10 @@ instead of disturbing the game. Duplicate or invalid names return `false` and lo
 ## Protocol and build
 
 The wire contract is UTF-8 NDJSON, protocol version 1 over
-`\\.\pipe\GTABridge.DevConsole.<pid>` (`hello` with optional `logDir`, `log`, `event`, `state`
-with optional `panels`/`artifacts`, `metric`, `command`, `commandResult`, `pong`). See
-`docs/devconsole.md` at the repository root for the full contract, threading rules and
-verification evidence.
+`\\.\pipe\GTABridge.DevConsole.<pid>` (`hello` with optional `logDir` and optional `eval`
+capability, `log`, `event`, `state` with optional `panels`/`artifacts`, `metric`, `command`,
+`commandResult`, `pong`). See `docs/devconsole.md` at the repository root for the full
+contract, threading rules and verification evidence.
 
 From the repository: `dotnet build tools\DevConsole\GTABridge.DevConsole\GTABridge.DevConsole.csproj -c Release`,
 `dotnet test tools\DevConsole\GTABridge.DevConsole.Tests\GTABridge.DevConsole.Tests.csproj -c Release`,
