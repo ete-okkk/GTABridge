@@ -29,6 +29,7 @@ namespace GTABridge
         public bool StartExternalViewer;
         public bool Autotest;
         public string PluginDirectory;
+        public string LogDirectory;
     }
 
     /// <summary>
@@ -225,7 +226,8 @@ namespace GTABridge
                 if (ageMs > _options.CommandTimeoutMs)
                 {
                     Diagnostics.Warn("[DevConsole] command '" + request.Name + "' timed out before execution (age=" +
-                        ageMs + " ms, id=" + request.Id + ")");
+                        ageMs + " ms, id=" + request.Id + ", enq=" + request.EnqueuedUtcMs +
+                        ", now=" + nowUtcMs + ")");
                     _queue.EnqueueResult(new DevConsoleCommandResponse
                     {
                         Id = request.Id,
@@ -564,6 +566,20 @@ namespace GTABridge
         {
             string startedUtc = DevConsoleProtocol.FormatUtc(Process.GetCurrentProcess().StartTime.ToUniversalTime());
 
+            string logDirectory = _options.LogDirectory;
+            if (string.IsNullOrEmpty(logDirectory))
+            {
+                try
+                {
+                    string logFile = Diagnostics.LogFile;
+                    if (!string.IsNullOrEmpty(logFile))
+                        logDirectory = Path.GetDirectoryName(logFile);
+                }
+                catch
+                {
+                    logDirectory = null;
+                }
+            }
             string hello = DevConsoleProtocol.EncodeHello(
                 _options.SessionId ?? "devconsole",
                 Process.GetCurrentProcess().Id,
@@ -571,7 +587,8 @@ namespace GTABridge
                 _options.GameVersion ?? "VC 1.0 EN",
                 startedUtc,
                 _options.CollectState ? _options.StateHz : 0,
-                _options.ReplayCapacity);
+                _options.ReplayCapacity,
+                logDirectory);
 
             if (!WriteLine(connection, hello))
                 return;
@@ -1643,8 +1660,8 @@ namespace GTABridge
         /// Registers a read-only panel shown in the viewer's Paneles section. The renderer
         /// runs on the game thread when the ~4 Hz state snapshot is collected: keep it cheap,
         /// return lines separated by '\n' (max 40 lines, 200 characters each) and do not block.
-        /// Register once (for example in <c>PluginInit</c>); duplicate names and invalid names
-        /// return false and log a warning.
+        /// Call it once in the plugin constructor (not as a static PluginInit: that hook belongs
+        /// to the VCPlugin base type); duplicate or invalid names return false and log a warning.
         /// </summary>
         public static bool RegisterPanel(string scope, string name, string title, Func<string> content)
         {
@@ -1668,6 +1685,39 @@ namespace GTABridge
         public static bool RegisterPanel(string name, string title, Func<string> content)
         {
             return RegisterPanel(string.Empty, name, title, content);
+        }
+
+        /// <summary>
+        /// Publishes an artifact link (screenshot, crash artifact, file) shown in the viewer's
+        /// Artefactos section and timeline exports. Publishing the same scope/name replaces the
+        /// path (latest screenshot wins); at most 32 artifacts per session. <paramref name="path"/>
+        /// must be an absolute path (max 512 chars), <paramref name="kind"/> letters/digits/_/-
+        /// (e.g. screenshot, crash, file) and <paramref name="label"/> optional (defaults to name).
+        /// The viewer only opens allow-listed files/folders and never executes published paths.
+        /// </summary>
+        public static bool PublishArtifact(string scope, string name, string kind, string label, string path)
+        {
+            string error;
+            bool ok = DevConsoleArtifactRegistry.Publish(new DevConsoleArtifactDefinition
+            {
+                Scope = scope,
+                Name = name,
+                Kind = kind,
+                Label = label,
+                Path = path
+            }, out error);
+            if (!ok)
+            {
+                Diagnostics.Warn("[DevConsole] PublishArtifact(" + (scope ?? string.Empty) + "." +
+                    (name ?? string.Empty) + ") failed: " + (error ?? "unknown error"));
+            }
+            return ok;
+        }
+
+        /// <summary>Publishes an artifact link without a scope prefix.</summary>
+        public static bool PublishArtifact(string name, string kind, string label, string path)
+        {
+            return PublishArtifact(string.Empty, name, kind, label, path);
         }
 
         /// <summary>Full named-pipe path of the running host, or the default for this pid.</summary>

@@ -175,7 +175,11 @@ namespace GTABridge.DevConsole.Core.Commands
             new CommandSpec { Name = "unmacro", Usage = "unmacro <nombre>", MinArgs = 1, MaxArgs = 1,
                 LocalOnly = true, Summary = "Borra una macro de comandos (visor)" },
             new CommandSpec { Name = "run", Usage = "run <nombre>", MinArgs = 1, MaxArgs = 1,
-                LocalOnly = true, Summary = "Ejecuta una macro de comandos (visor)" }
+                LocalOnly = true, Summary = "Ejecuta una macro de comandos (visor)" },
+            new CommandSpec { Name = "artifacts", Usage = "artifacts", MinArgs = 0, MaxArgs = 0,
+                LocalOnly = true, Summary = "Lista crashes, capturas y artefactos publicados (visor)" },
+            new CommandSpec { Name = "open", Usage = "open [indice|ruta]", MinArgs = 0, MaxArgs = 1,
+                LocalOnly = true, Summary = "Abre un artefacto permitido (carpeta/imagen/log/dump) en el sistema (visor)" }
         };
 
         private static readonly Dictionary<string, CommandSpec> ByName = BuildMap();
@@ -267,6 +271,7 @@ namespace GTABridge.DevConsole.Core.Commands
             sb.AppendLine();
             sb.AppendLine("Exportar: export [html|text] [ruta] (por defecto HTML en %LOCALAPPDATA%\\GTABridge\\DevConsole\\exports).");
             sb.AppendLine("Macros: macro <nombre> = <comando...>  |  macros  |  run <nombre>  |  @<nombre>  |  unmacro <nombre>.");
+            sb.AppendLine("Artefactos: artifacts lista crashes/capturas  |  open [indice|ruta] (solo carpetas/imagenes/log/dump).");
             sb.AppendLine("Comandos de plugins: registrados con DevConsole.RegisterCommand(scope, name, ...) y");
             sb.AppendLine("visibles al escribir su nombre (por ejemplo mymod.status). Tab completa.");
             sb.AppendLine("Teclas: F1 ayuda  F2 seguir  F3 errores  Ctrl+K comandos  / buscar  Q salir");

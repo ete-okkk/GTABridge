@@ -61,7 +61,7 @@ namespace GTABridge.DevConsole
 
     internal static class Program
     {
-        private const string ViewerVersion = "0.3.0";
+        private const string ViewerVersion = "0.4.0";
 
         private static int Main(string[] args)
         {
@@ -300,7 +300,7 @@ namespace GTABridge.DevConsole
             Console.WriteLine("  --help            Muestra esta ayuda");
             Console.WriteLine();
             Console.WriteLine("Sin --pipe/--pid/--replay busca una sesion viva con GTABridge.DevConsole.<pid>.");
-            Console.WriteLine("Comandos locales: export [html|text] [ruta], macro, macros, run, unmacro.");
+            Console.WriteLine("Comandos locales: export [html|text] [ruta], macro, macros, run, unmacro, artifacts, open.");
             Console.WriteLine("Log del visor: " + ViewerLog.LogPath);
         }
     }

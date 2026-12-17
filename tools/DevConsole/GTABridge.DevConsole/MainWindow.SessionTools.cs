@@ -12,7 +12,7 @@ namespace GTABridge.DevConsole
 {
     public sealed partial class MainWindow
     {
-        private const string ViewerVersion = "0.3.0";
+        private const string ViewerVersion = "0.4.0";
 
         private readonly CommandMacroStore _macros = CommandMacroStore.LoadDefault();
         private int _macroDepth;
@@ -71,6 +71,7 @@ namespace GTABridge.DevConsole
                     Entries = query.Entries,
                     Counts = query.Counts,
                     Warnings = _model.GetWarnings(),
+                    Artifacts = CollectArtifacts(),
                     Source = _model.IsReplay ? "replay " + _model.ReplayPath : "pipe " + _model.PipeName,
                     Replay = _model.IsReplay,
                     ViewerVersion = ViewerVersion,
@@ -95,6 +96,16 @@ namespace GTABridge.DevConsole
         {
             if (command == null || command.IsEmpty)
                 return false;
+
+            if (TryHandleArtifactCommand(command, out string artifactError))
+            {
+                if (!string.IsNullOrEmpty(artifactError))
+                {
+                    AppendCommandOutput("ERROR: " + artifactError, UiTone.Error);
+                    RefreshCommandsOutput();
+                }
+                return true;
+            }
 
             if (string.Equals(command.Name, "export", StringComparison.OrdinalIgnoreCase))
             {

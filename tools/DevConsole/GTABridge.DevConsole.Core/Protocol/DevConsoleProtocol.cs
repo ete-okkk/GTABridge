@@ -108,6 +108,7 @@ namespace GTABridge.DevConsole.Core.Protocol
         public string[] Capabilities { get; set; } = Array.Empty<string>();
         public int StateHz { get; set; }
         public int RingCapacity { get; set; }
+        public string LogDirectory { get; set; } = string.Empty;
         public override bool HasSequence => false;
 
         public HelloMessage()
@@ -208,6 +209,14 @@ namespace GTABridge.DevConsole.Core.Protocol
         public string[] Lines { get; set; } = Array.Empty<string>();
     }
 
+    public sealed class ArtifactInfo
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Kind { get; set; } = "file";
+        public string Label { get; set; } = string.Empty;
+        public string Path { get; set; } = string.Empty;
+    }
+
     public sealed class StateMessage : ProtocolMessage
     {
         public long UptimeMs { get; set; }
@@ -221,6 +230,7 @@ namespace GTABridge.DevConsole.Core.Protocol
         public PluginsSummary PluginsSummary { get; set; } = new PluginsSummary();
         public List<PluginCommandInfo> Commands { get; set; } = new List<PluginCommandInfo>();
         public List<PanelInfo> Panels { get; set; } = new List<PanelInfo>();
+        public List<ArtifactInfo> Artifacts { get; set; } = new List<ArtifactInfo>();
         public override bool HasSequence => true;
 
         public StateMessage()
@@ -401,7 +411,8 @@ namespace GTABridge.DevConsole.Core.Protocol
                 GameVersion = GetString(root, "gameVersion") ?? string.Empty,
                 StartedUtc = GetString(root, "startedUtc") ?? string.Empty,
                 StateHz = GetInt(root, "stateHz") ?? 0,
-                RingCapacity = GetInt(root, "ringCapacity") ?? 0
+                RingCapacity = GetInt(root, "ringCapacity") ?? 0,
+                LogDirectory = GetString(root, "logDir") ?? string.Empty
             };
 
             JsonElement capabilities;
@@ -575,6 +586,23 @@ namespace GTABridge.DevConsole.Core.Protocol
                         Id = GetString(item, "id") ?? string.Empty,
                         Title = GetString(item, "title") ?? string.Empty,
                         Lines = lines.ToArray()
+                    });
+                }
+            }
+
+            JsonElement artifacts;
+            if (root.TryGetProperty("artifacts", out artifacts) && artifacts.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement item in artifacts.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.Object)
+                        continue;
+                    state.Artifacts.Add(new ArtifactInfo
+                    {
+                        Id = GetString(item, "id") ?? string.Empty,
+                        Kind = GetString(item, "kind") ?? "file",
+                        Label = GetString(item, "label") ?? string.Empty,
+                        Path = GetString(item, "path") ?? string.Empty
                     });
                 }
             }

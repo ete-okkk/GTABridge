@@ -196,7 +196,8 @@ namespace GTABridge
         }
 
         public static string EncodeHello(string sessionId, int pid, string sdkVersion,
-            string gameVersion, string startedUtc, int stateHz, int ringCapacity)
+            string gameVersion, string startedUtc, int stateHz, int ringCapacity,
+            string logDirectory = null)
         {
             var sb = new StringBuilder(256);
             sb.Append("{\"type\":\"hello\"");
@@ -211,6 +212,8 @@ namespace GTABridge
             sb.Append(':').Append(CapabilitiesJson);
             AppendProperty(sb, "stateHz", stateHz);
             AppendProperty(sb, "ringCapacity", ringCapacity);
+            if (!string.IsNullOrEmpty(logDirectory))
+                AppendProperty(sb, "logDir", logDirectory);
             sb.Append('}');
             return sb.ToString();
         }
@@ -303,6 +306,11 @@ namespace GTABridge
             AppendString(sb, "panels");
             sb.Append(':');
             AppendPanels(sb, state.Panels);
+
+            sb.Append(',');
+            AppendString(sb, "artifacts");
+            sb.Append(':');
+            AppendArtifacts(sb, state.Artifacts);
 
             sb.Append('}');
             return sb.ToString();
@@ -460,6 +468,34 @@ namespace GTABridge
                     AppendString(sb, lines[line] ?? string.Empty);
                 }
                 sb.Append("]}");
+            }
+            sb.Append(']');
+        }
+
+        private static void AppendArtifacts(StringBuilder sb, DevConsoleArtifactState[] artifacts)
+        {
+            if (artifacts == null || artifacts.Length == 0)
+            {
+                sb.Append("[]");
+                return;
+            }
+
+            sb.Append('[');
+            for (int i = 0; i < artifacts.Length; i++)
+            {
+                if (i > 0)
+                    sb.Append(',');
+                DevConsoleArtifactState artifact = artifacts[i];
+                if (artifact == null)
+                {
+                    sb.Append("null");
+                    continue;
+                }
+                AppendFirst(sb, "id", artifact.Id ?? string.Empty);
+                AppendProperty(sb, "kind", artifact.Kind ?? string.Empty);
+                AppendProperty(sb, "label", artifact.Label ?? string.Empty);
+                AppendProperty(sb, "path", artifact.Path ?? string.Empty);
+                sb.Append('}');
             }
             sb.Append(']');
         }

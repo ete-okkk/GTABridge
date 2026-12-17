@@ -80,6 +80,7 @@ namespace GTABridge.DevConsole
             BuildEvents();
             BuildPlugins();
             BuildPanels();
+            BuildArtifacts();
             BuildEntities();
             BuildCommands();
             BuildInspector();
@@ -89,6 +90,7 @@ namespace GTABridge.DevConsole
             _content.Add(_eventsView);
             _content.Add(_pluginsView);
             _content.Add(_panelsView);
+            _content.Add(_artifactsView);
             _content.Add(_entitiesView);
             _content.Add(_commandsView);
             _content.Add(_inspectorView);
@@ -407,6 +409,15 @@ namespace GTABridge.DevConsole
                 {
                     lines.Add("payload: " + entry.Detail);
                     tones.Add(UiTone.Muted);
+                }
+                foreach (string path in ArtifactScanner.ExtractPathLinks(entry))
+                {
+                    string full;
+                    if (!ArtifactScanner.TryNormalizeExisting(path, out full) ||
+                        !ArtifactScanner.IsOpenAllowed(full))
+                        continue;
+                    lines.Add("  enlace artefacto: " + full + "  (Ctrl+O abre)");
+                    tones.Add(UiTone.Info);
                 }
             }
             _feedDetailList.SetLines(lines, tones);
@@ -1421,6 +1432,7 @@ namespace GTABridge.DevConsole
             add("  Eventos     feed en vivo con filtros, pausa y detalle", UiTone.Default);
             add("  Plugins     plugins cargados, eventos/errores y metricas", UiTone.Default);
             add("  Paneles     paneles de solo lectura aportados por plugins (DevConsole.RegisterPanel)", UiTone.Default);
+            add("  Artefactos  crashes en logs, capturas y ficheros publicados (Enter/Ctrl+O abre)", UiTone.Default);
             add("  Entidades   inspector read-only: jugador, nearest ped/car/object, handles", UiTone.Default);
             add("  Comandos    REPL con historial, Tab de autocompletado y ayuda", UiTone.Default);
             add("  Inspector   sesion, estado, env, hooks y snapshot", UiTone.Default);
@@ -1431,6 +1443,7 @@ namespace GTABridge.DevConsole
             add("  F3  Filtro errores        F4  Ciclo de filtro por plugin", UiTone.Default);
             add("  F8  Confirmar mutacion    Esc cancela confirmacion / vuelve al foco", UiTone.Default);
             add("  Ctrl+K  Ir a Comandos     Ctrl+E  Exportar HTML de la sesion", UiTone.Default);
+            add("  Ctrl+O  Abrir artefacto/enlace del evento seleccionado (solo tipos permitidos)", UiTone.Default);
             add("  Tab  Foco entre paneles   Q  Salir (Ctrl+Q siempre sale)", UiTone.Default);
             add("  Enter  Ejecuta comando / abre detalle en listas", UiTone.Default);
             add("", UiTone.Default);
@@ -1439,6 +1452,7 @@ namespace GTABridge.DevConsole
             add("  --replay <archivo>  abre una grabacion en modo solo lectura", UiTone.Default);
             add("  export [html|text] [ruta]  exporta la timeline (Ctrl+E = HTML por defecto)", UiTone.Default);
             add("  macro <nombre> = <comando...>, macros, run <nombre>, @<nombre>, unmacro <nombre>", UiTone.Default);
+            add("  artifacts lista crashes/capturas; open [indice|ruta] abre un artefacto permitido", UiTone.Default);
             add("", UiTone.Default);
             add("COMANDOS", UiTone.Accent);
             foreach (string line in CommandCatalog.FormatHelp().Split('\n'))

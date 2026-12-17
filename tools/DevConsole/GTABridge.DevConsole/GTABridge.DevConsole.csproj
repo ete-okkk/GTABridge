@@ -15,9 +15,9 @@
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>GTABridge.DevConsole</AssemblyName>
     <RootNamespace>GTABridge.DevConsole</RootNamespace>
-    <Version>0.3.0</Version>
-    <FileVersion>0.3.0.0</FileVersion>
-    <AssemblyVersion>0.3.0.0</AssemblyVersion>
+    <Version>0.4.0</Version>
+    <FileVersion>0.4.0.0</FileVersion>
+    <AssemblyVersion>0.4.0.0</AssemblyVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GTABridgeDeploy>false</GTABridgeDeploy>
     <EnableNETAnalyzers>false</EnableNETAnalyzers>

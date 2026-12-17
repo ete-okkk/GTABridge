@@ -81,6 +81,14 @@ namespace GTABridge.DevConsole
         }
 
         public string PipeName => _client != null ? _client.PipeName : _replayPath;
+        public string LogDirectory
+        {
+            get
+            {
+                lock (_sync)
+                    return _hello != null ? _hello.LogDirectory : null;
+            }
+        }
         public EventHistory History => _history;
         public int GapCount => _client != null ? _client.GapCount : 0;
         public int ReconnectCount => _client != null ? _client.ReconnectCount : 0;

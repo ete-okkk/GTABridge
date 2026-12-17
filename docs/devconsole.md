@@ -1,10 +1,10 @@
 ﻿# GTABridge DevConsole
 
-**Version 0.3.0 (2026-12-16).** An external, interactive development terminal for a running
+**Version 0.4.0 (2026-12-17).** An external, interactive development terminal for a running
 GTABridge session on GTA Vice City 1.0 EN. It is not a log tail: it observes live state,
-inspects entities, records/replays sessions, exports timelines, shows read-only panels
-contributed by plugins and executes validated commands on the game thread while never making
-the game depend on it.
+inspects entities, records/replays sessions, exports timelines with artifact links, shows
+read-only panels contributed by plugins and crash/screenshot artifacts, and executes validated
+commands on the game thread while never making the game depend on it.
 
 ## Why external
 
@@ -24,11 +24,11 @@ is `net10.0`-only and would drag newer framework assemblies into the game. There
 
 | Component | Path | Notes |
 |---|---|---|
-| Game host, protocol, queues | `GTABridge/Base/DevConsole*.cs` | Named-pipe server, ring, metrics, state collector, command/panel registries, builtins, launcher, autotest probe |
-| Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, named-pipe client with reconnect, bounded history, filters, formatting, command catalog/parser/tracker, session archive/export, macros, metric sampler, pipe discovery/listing |
-| Viewer UI | `tools/DevConsole/GTABridge.DevConsole/` | Terminal.Gui 2.6.0 shell: Dashboard, Eventos, Plugins, Paneles, Entidades, Comandos, Inspector, Errores, Help, local commands |
-| Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion, fake pipe client/reconnect/gaps/mismatch/unknown messages, recording/replay, export, macros, metric sampler, pipe naming and panels |
-| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.3.0.zip` |
+| Game host, protocol, queues | `GTABridge/Base/DevConsole*.cs` | Named-pipe server, ring, metrics, state collector, command/panel/artifact registries, builtins, launcher, autotest probe |
+| Viewer Core | `tools/DevConsole/GTABridge.DevConsole.Core/` | Protocol parser/encoder, named-pipe client with reconnect, bounded history, filters, formatting, command catalog/parser/tracker, session archive/export, macros, metric sampler, pipe discovery/listing, artifact/crash scanner and path extractor |
+| Viewer UI | `tools/DevConsole/GTABridge.DevConsole/` | Terminal.Gui 2.6.0 shell: Dashboard, Eventos, Plugins, Paneles, Artefactos, Entidades, Comandos, Inspector, Errores, Help, local commands |
+| Viewer tests | `tools/DevConsole/GTABridge.DevConsole.Tests/` | xUnit tests for protocol golden lines, history/filters, command parser/catalog/completion, fake pipe client/reconnect/gaps/mismatch/unknown messages, recording/replay, export with artifact links, macros, metric sampler, pipe naming, panels, artifacts/crashes and path extraction |
+| Packaging | `pack-console.ps1` | Self-contained win-x64 publish, PE/version/runtimeconfig checks, `artifacts/GTABridge.DevConsole-0.4.0.zip` |
 
 ## Environment switches (game side)
 
@@ -69,7 +69,7 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
 
 - Header: viewer version, SDK version, game version, pid, game state, uptime, FPS, connection
   (`CONECTADO`/`REPLAY`/`DESCONECTADO`).
-- Sidebar: Dashboard, Eventos, Plugins, Paneles, Entidades, Comandos, Inspector, Errores.
+- Sidebar: Dashboard, Eventos, Plugins, Paneles, Artefactos, Entidades, Comandos, Inspector, Errores.
 - Footer: connection/session status (`REC <lines>` while recording), pending mutation
   confirmation, key hints.
 - Dashboard: session/pipe/replay source, game/player/world/mission state, event counters and
@@ -82,6 +82,11 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
   metrics (+ sparklines) and recent errors.
 - Paneles: read-only panels contributed by plugins (`DevConsole.RegisterPanel`), list with
   title/line count and a detail pane with the current lines; empty state explains the API.
+- Artefactos: crash folders found under `<logs>\crash-*` (with their files) and artifact links
+  published by plugins (`DevConsole.PublishArtifact`: screenshots, files). Detail shows
+  kind/id/path/exists/size/modified; `Enter` or `Ctrl+O` opens allow-listed folders/files with
+  the system shell (never executables/scripts). Selecting a timeline log/event also shows
+  existing local file links in its detail pane and `Ctrl+O` opens the first one.
 - Entidades: read-only inspector via `inspect player|nearest ped|car|object|<kind> <handle>`.
 - Comandos: REPL with history (â†‘/â†“), `Tab` completion from builtins + `state.commands` + macro
   names, local commands, validation, async results with 5 s timeout, non-modal confirmation on
@@ -157,11 +162,34 @@ Viewer path resolution: `<plugins>\DevConsole\GTABridge.DevConsole.exe`, then
   (fixed in 0.3.0). Remote attach across machines is still not implemented (it needs an
   authenticated transport design).
 
+### Artifact links (0.4.0)
+
+- **Plugin artifacts:** `DevConsole.PublishArtifact(scope, name, kind, label, absolutePath)`
+  (or no-scope overload) publishes a screenshot/file link. The same `scope.name` replaces the
+  previous path (latest screenshot wins), max 32 entries; kind is `[A-Za-z0-9_-]{1,24}`
+  (for example `screenshot`, `crash`, `file`), label defaults to the name, path must be an
+  absolute single line of at most 512 characters. The state snapshot carries an optional
+  `artifacts` array (`id`, `kind`, `label`, `path`), additive in protocol 1.
+- **Crash artifacts:** the host adds optional `logDir` to `hello` (the folder of
+  `Diagnostics.LogFile`). The viewer scans `<logDir>\crash-*` (up to 32 newest folders) and
+  lists each folder with its files (`dump.dmp`, `context.txt`, `session.log`, ...). In replay
+  mode the recorded `logDir` is used, so crash folders still appear while they exist on disk.
+- **Safe opening:** only directories and files with allow-listed extensions are opened by the
+  viewer (`png/jpg/jpeg/bmp/gif/webp`, `log/txt/dmp/json/html/htm/md/xml/csv/zip`,
+  `DevConsole.exe --version`); `.exe`, `.bat`, `.cmd`, `.ps1` and others are rejected locally
+  with a clear status/error. The SDK never opens or reads published paths.
+- **Timeline links:** Eventos/Errores detail extracts existing absolute paths with those
+  extensions from the selected entry and offers `Ctrl+O` to open the first; the Artefactos
+  section lists crashes plus plugin artifacts. Local commands `artifacts` (list with indices)
+  and `open [indice|ruta]` work from Comandos. Exports include an `Artefactos` section with
+  HTML `file:///` links and relative crash file names (text lists paths and files).
+
 ### Not included yet
 
 `eval`/C# snippet execution is intentionally **not** implemented: it needs an explicit
 sandbox/opt-in design and security review (the backlog keeps it separate). Remote attach
-across machines and screenshot/crash timeline links also remain in the Phase 6 backlog.
+across machines (authenticated transport) is also still backlog; local crash/screenshot
+artifact links are implemented in 0.4.0 above.
 
 ## Protocol (version 1)
 
@@ -170,10 +198,10 @@ closes only that client; unknown types are ignored with a one-time warning and n
 
 Game -> viewer:
 
-- `hello`: `{"type":"hello","protocol":1,"sessionId":"...","pid":1234,"sdkVersion":"1.6.0","gameVersion":"VC 1.0 EN","startedUtc":"...","capabilities":["log","state","event","metric","command"],"stateHz":4,"ringCapacity":512}`
+- `hello`: `{"type":"hello","protocol":1,"sessionId":"...","pid":1234,"sdkVersion":"1.6.0","gameVersion":"VC 1.0 EN","startedUtc":"...","capabilities":["log","state","event","metric","command"],"stateHz":4,"ringCapacity":512,"logDir":"C:\\game\\GTABridge\\logs"}` (`logDir` optional/additive)
 - `log`: `type`, `seq`, `time`, `level` (`Trace|Debug|Info|Warn|Error`), `source`, `message`, optional `repeat` (coalesced duplicates).
 - `event`: `seq`, `kind`, `source`, `payload` (object or null). Domain events: `newGame`, `load`, `missionStart`, `missionEnd`, `wasted`, `busted`, `sessionEnd`, `pluginLoaded`, `logsDropped` (with dropped counters).
-- `state` (~4 Hz on the game thread): `seq`, `uptimeMs`, `gameState`, `fps`, `frameMs`, `player` (health/armour/money/wanted/weapon/inCar/vehicle or null), `world` (zone/weather/gameTimeMs or null), `mission` (active/name or null), `plugins` (`id/events/errors`), `pluginsSummary`, `commands` (`name/summary/mutation` including plugin commands), `panels` (`id/title/lines` contributed by plugins).
+- `state` (~4 Hz on the game thread): `seq`, `uptimeMs`, `gameState`, `fps`, `frameMs`, `player` (health/armour/money/wanted/weapon/inCar/vehicle or null), `world` (zone/weather/gameTimeMs or null), `mission` (active/name or null), `plugins` (`id/events/errors`), `pluginsSummary`, `commands` (`name/summary/mutation` including plugin commands), `panels` (`id/title/lines` contributed by plugins), `artifacts` (`id/kind/label/path` published by plugins).
 - `metric`: `seq`, `scope`, `key`, `value`, `unit`, `tags`, `updatedUtc` (latest value per key; max 512 keys).
 - `commandResult`: `id`, `ok`, `lines[]`, `error`, `durationMs`.
 - `pong`: `id`.
@@ -221,47 +249,61 @@ attachment and pipe discovery (`HostNormalizesWindowsPipePathWithoutLosingProtoc
 | `export [html|text] [ruta]` *(local)* | Writes the session timeline to a standalone file |
 | `macro <nombre> = <comando...>` / `macros` *(local)* | Saves/list persistent command macros |
 | `unmacro <nombre>` / `run <nombre>` / `@<nombre>` *(local)* | Removes/executes persistent command macros |
+| `artifacts` *(local)* | Lists crash folders and plugin-published artifacts with indices |
+| `open [indice|ruta]` *(local)* | Opens an allow-listed artifact/folder with the system shell |
 
 Plugin API (public, BCL-only, C# 7.3): `DevConsole.PublishMetric(key, double|string|bool, unit?)`,
 `DevConsole.RegisterCommand(scope, name, summary, Func<string[], string>)`,
 `DevConsole.RegisterCommand(name, summary, handler)`, `DevConsole.RegisterPanel(scope, name, title, Func<string>)`,
-`DevConsole.RegisterPanel(name, title, content)`, `DevConsole.Event(kind, payloadJson?)`,
+`DevConsole.RegisterPanel(name, title, content)`, `DevConsole.PublishArtifact(scope, name, kind, label, absolutePath)`,
+`DevConsole.PublishArtifact(name, kind, label, absolutePath)`, `DevConsole.Event(kind, payloadJson?)`,
 `DevConsole.PipeName` (full `\\.\pipe\GTABridge.DevConsole.<pid>` path). Register commands and
 panels in the plugin constructor (after the loader constructs it); a static `PluginInit` in a
 plugin class is not called (the one-time hook is `VCPlugin.PluginInit` on the base class).
 
-## Verification evidence (2026-12-16)
+## Verification evidence (2026-12-17)
 
-- Unit: 421 SDK tests green (15 `DevConsoleTests`: golden NDJSON, parser limits, queue
+- Unit: 422 SDK tests green (16 `DevConsoleTests`: golden NDJSON, parser limits, queue
   coalescing/drop/summary, metrics/state, registry/builtins, pipe name normalization, panel
-  registry/snapshot/encoding guards, fake pipe end-to-end + reconnect, non-blocking enqueue,
-  timeout conversion, plain-log mirror, internal/off modes); 18 DevConsole Core tests green
-  (protocol parse/encode, state panels, history ring/filters/sparkline, command
+  registry/snapshot/encoding guards, artifact registry/latest-wins/absolute-path/state `logDir`
+  checks, fake pipe end-to-end + reconnect, non-blocking enqueue, timeout conversion,
+  plain-log mirror, internal/off modes); 19 DevConsole Core tests green (protocol
+  parse/encode, `logDir`/state panels/artifacts, history ring/filters/sparkline, command
   parser/catalog/completion/tracker, fake pipe connect/reconnect/gap/mismatch/unknown warning,
-  pipe naming, recorder/replay warnings, export HTML escaping/text including panels, macro
-  store validation/round-trip, metric sampler); 181 Studio tests green (including 9
+  pipe naming, recorder/replay warnings, export HTML escaping/text including panels and
+  artifact `file:///` links, macro store validation/round-trip, metric sampler, crash scanner,
+  allow-listed open extensions and path extraction); 181 Studio tests green (including 9
   `DevConsoleLauncherTests`). Release builds `-warnaserror` clean for SDK, viewer and Studio;
   `tools/Generator --check` up to date.
-- In-game plugin panel + live record + replay (`GTABRIDGE_CONSOLE_HOST=internal`,
-  `gtabridge-2026-12-16_234224.log`, temporary `DevConsolePanelProbe.cs` registering
-  `panelprobe.status` and removed afterwards):
-  `23:42:24.981 INFO  [DevConsole] host started pipe=GTABridge.DevConsole.12804 mode=internal viewer=manual`;
-  `23:42:27.826 INFO  [GTABridge] ... | hooks: 11 | plugins: 1`; `23:42:41.434 INFO  [DevConsole] viewer connected`;
-  `23:42:51.843 INFO  [DevConsole] viewer disconnected`.
-  `--list`: `pid 12804  pipe GTABridge.DevConsole.12804  [gta-vc]`.
+- In-game artifact links + plugin panel + live record + replay (`GTABRIDGE_CONSOLE_HOST=internal`,
+  `gtabridge-2026-12-17_085952.log`; temporary `DevConsoleArtifactProbe.cs` publishing
+  `artifactprobe.shot`/`artifactprobe.status` and a temporary `logs\crash-20261217-000001/`
+  folder, both removed after the test):
+  `08:59:52.955 INFO  [DevConsole] host started pipe=GTABridge.DevConsole.11568 mode=internal viewer=manual`;
+  `08:59:53.865 INFO  [GTABridge] ... | hooks: 11 | plugins: 1`;
+  `08:59:53.880 INFO  [plugins] DevConsoleArtifactProbe [ArtifactProbe 1.0.0]`;
+  `09:00:11.769 INFO  [DevConsole] viewer connected`; `09:00:23.130 INFO  [DevConsole] viewer disconnected`.
   Viewer log:
-  `2026-12-16 23:42:41.410 starting viewer 0.3.0 pipe=GTABridge.DevConsole.12804 record=...devconsole-session-0.3.0-panels.ndjson ... selftest=1`;
-  `2026-12-16 23:42:51.751 viewer selftest PASS sections=8 unicode=True theme=dark mode=live events=11 state=Running panels=1 export=ok ping=ok`;
-  `2026-12-16 23:43:02.906 viewer selftest PASS sections=8 unicode=True theme=dark mode=replay events=11 state=Running panels=1 export=ok ping=none`.
-  Archive: 54 NDJSON lines, 67,230 bytes; state panel payload
-  `[{"id":"panelprobe.status","title":"Panel Probe","lines":["hola desde panel","linea 2"]}]`.
-  Game plugins folder checked clean after removing the probe (no `*.cs` / `*.net.dll`).
-- Earlier Phase 1-6 evidence remains in `gtabridge-2026-12-16_230701.log` (live/replay/export
-  without plugin panels), `gtabridge-2026-12-16_222635.log` (autotest PASS protocol=1
-  commands=14, auto-launch live Dashboard) and `logs/devconsole-selftest.txt`.
-- Packaging: `artifacts/GTABridge.DevConsole-0.3.0.zip` (35.9 MB, PE x64, `FileVersion
-  0.3.0.0`, self-contained runtimeconfig, SHA-256
-  `074F3A642BDA24C53EA3C11FD254A3BE50C3A5C8D8A0B4CBBBE90FC51F275151`); Studio `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
+  `2026-12-17 09:00:11.749 starting viewer 0.4.0 pipe=GTABridge.DevConsole.11568 record=...devconsole-session-0.4.0-artifacts.ndjson ... selftest=1`;
+  `2026-12-17 09:00:23.067 viewer selftest PASS sections=9 unicode=True theme=dark mode=live events=11 state=Running panels=1 artifacts=11 export=ok ping=ok`;
+  `2026-12-17 09:00:23.832 starting viewer 0.4.0 replay=...devconsole-session-0.4.0-artifacts.ndjson ... selftest=1`;
+  `2026-12-17 09:00:35.104 viewer selftest PASS sections=9 unicode=True theme=dark mode=replay events=11 state=Running panels=1 artifacts=11 export=ok ping=none`.
+  Archive: 58 NDJSON lines, 81,368 bytes; `hello.logDir` =
+  `C:\Program Files (x86)\Grand Theft Auto Vice City\GTABridge\logs`; panel payload
+  `[{"id":"artifactprobe.status","title":"Artifact Probe","lines":["artifacts probe ok","linea 2"]}]`;
+  artifact payload
+  `[{"id":"artifactprobe.shot","kind":"screenshot","label":"Captura <playa>","path":"C:\\Users\\ete\\AppData\\Local\\Temp\\opencode\\artifact-shot.png"}]`.
+  `artifacts=11` = 10 crash folders present during the test (9 historical + 1 temporary) plus
+  the plugin screenshot; after cleanup the temporary crash folder and probe are gone and the
+  plugins folder has no `*.cs` / `*.net.dll` (9 historical crash folders remain in game logs).
+- Earlier evidence remains: `gtabridge-2026-12-16_234224.log` (plugin panels + `--list` pid
+  12804, live/replay `panels=1`), `gtabridge-2026-12-16_230701.log` (record/replay/export),
+  `gtabridge-2026-12-16_222635.log` (autotest PASS commands=14, live Dashboard) and
+  `logs/devconsole-selftest.txt`.
+- Packaging: `artifacts/GTABridge.DevConsole-0.4.0.zip` (35.9 MB, PE x64, `FileVersion
+  0.4.0.0`, self-contained runtimeconfig, SHA-256
+  `F41BF2FF88EBA84505C6BE5F9AA96940E3163F3948572763015592F459FF00B6`); Studio
+  `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
   `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
 
 ## Troubleshooting
@@ -270,6 +312,10 @@ plugin class is not called (the one-time hook is `VCPlugin.PluginInit` on the ba
   `DevConsole.RegisterPanel(scope, name, title, () => "line 1\nline 2")` (not a static
   `PluginInit` inside the plugin class), make sure the plugin loaded (`plugins`), and wait one
   state snapshot (~250 ms). A throwing renderer shows `panel error: ...` instead of crashing.
+- **No artifacts appear**: crashes are scanned from `hello.logDir` (`<logs>\crash-*`); a
+  plugin screenshot/file appears only after `DevConsole.PublishArtifact(...)` with an absolute
+  path and the next state snapshot (~250 ms). `artifacts` lists them with indices; `open <indice|ruta>`
+  refuses `.exe`/`.bat`/`.cmd`/`.ps1` and other non-allow-listed extensions by design.
 - **Several game instances**: run `GTABridge.DevConsole.exe --list` and attach with `--pid <pid>`
   or `--pipe GTABridge.DevConsole.<pid>`. Without flags the newest live pipe is used.
 - **Viewer says DESCONECTADO/CONECTANDO**: check the game is running with the DevConsole host (`GTABRIDGE_CONSOLE_HOST` not `off`), the viewer matches the game's pid (`--pid`/`--pipe`), and the log contains `[DevConsole] host started pipe=GTABridge.DevConsole.<pid>`. The current host keeps the full protocol prefix; if you use an older `GTABridge.dll` with 0.3.0, update the SDK runtime too.

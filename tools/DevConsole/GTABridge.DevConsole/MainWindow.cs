@@ -25,7 +25,7 @@ namespace GTABridge.DevConsole
     {
         private static readonly string[] SectionNames =
         {
-            "Dashboard", "Eventos", "Plugins", "Paneles", "Entidades", "Comandos", "Inspector", "Errores"
+            "Dashboard", "Eventos", "Plugins", "Paneles", "Artefactos", "Entidades", "Comandos", "Inspector", "Errores"
         };
 
         private enum Section
@@ -34,10 +34,11 @@ namespace GTABridge.DevConsole
             Events = 1,
             Plugins = 2,
             Panels = 3,
-            Entities = 4,
-            Commands = 5,
-            Inspector = 6,
-            Errors = 7
+            Artifacts = 4,
+            Entities = 5,
+            Commands = 6,
+            Inspector = 7,
+            Errors = 8
         }
 
         private readonly IApplication _app;
@@ -199,6 +200,13 @@ namespace GTABridge.DevConsole
                 return;
             }
 
+            if (key.IsCtrl && key.KeyCode == KeyCode.O)
+            {
+                key.Handled = true;
+                OpenEventOrSelectedArtifact();
+                return;
+            }
+
             if (key.KeyCode == KeyCode.F1)
             {
                 key.Handled = true;
@@ -302,6 +310,7 @@ namespace GTABridge.DevConsole
                 _sidebarItems.Add(" ▤ Eventos");
                 _sidebarItems.Add(" ◉ Plugins");
                 _sidebarItems.Add(" ▦ Paneles");
+                _sidebarItems.Add(" ◈ Artefactos");
                 _sidebarItems.Add(" ⚙ Entidades");
                 _sidebarItems.Add(" ⌘ Comandos");
                 _sidebarItems.Add(" {} Inspector");
@@ -313,6 +322,7 @@ namespace GTABridge.DevConsole
                 _sidebarItems.Add(" > Eventos");
                 _sidebarItems.Add(" o Plugins");
                 _sidebarItems.Add(" = Paneles");
+                _sidebarItems.Add(" + Artefactos");
                 _sidebarItems.Add(" # Entidades");
                 _sidebarItems.Add(" $ Comandos");
                 _sidebarItems.Add(" {} Inspector");
@@ -332,6 +342,7 @@ namespace GTABridge.DevConsole
             _eventsView.Visible = section == Section.Events || section == Section.Errors;
             _pluginsView.Visible = section == Section.Plugins;
             _panelsView.Visible = section == Section.Panels;
+            _artifactsView.Visible = section == Section.Artifacts;
             _entitiesView.Visible = section == Section.Entities;
             _commandsView.Visible = section == Section.Commands;
             _inspectorView.Visible = section == Section.Inspector;
@@ -355,6 +366,9 @@ namespace GTABridge.DevConsole
                     break;
                 case Section.Panels:
                     RefreshPanels();
+                    break;
+                case Section.Artifacts:
+                    RefreshArtifacts();
                     break;
                 case Section.Entities:
                     RefreshEntities();
@@ -478,7 +492,7 @@ namespace GTABridge.DevConsole
             string keys = " F1 Ayuda  F2 Seguir(" + (_eventsFollow ? "on" : "off") + ")  F3 Errores(" +
                 TextFormatting.FormatLevelFilter(_eventsLevelFilter) + ")  F4 Plugin(" +
                 (string.IsNullOrEmpty(_eventsPluginFilter) ? "todos" : _eventsPluginFilter) +
-                ")  Ctrl+K Comandos  Ctrl+E Exportar  / Buscar  Tab Foco  Q Salir";
+                ")  Ctrl+K Comandos  Ctrl+E Exportar  Ctrl+O Abrir  / Buscar  Tab Foco  Q Salir";
             _keys.Text = TextFormatting.Fit(keys, ScreenCols);
             _keys.SetNeedsDraw();
         }
@@ -527,6 +541,7 @@ namespace GTABridge.DevConsole
                 case Section.Errors: RefreshEvents(); break;
                 case Section.Plugins: RefreshPlugins(); break;
                 case Section.Panels: RefreshPanels(); break;
+                case Section.Artifacts: RefreshArtifacts(); break;
                 case Section.Entities: RefreshEntities(); break;
                 case Section.Commands: RefreshCommandsOutput(); break;
                 case Section.Inspector: RefreshInspector(); break;
@@ -585,6 +600,7 @@ namespace GTABridge.DevConsole
             _eventsView.Visible = false;
             _pluginsView.Visible = false;
             _panelsView.Visible = false;
+            _artifactsView.Visible = false;
             _entitiesView.Visible = false;
             _commandsView.Visible = false;
             _inspectorView.Visible = false;
@@ -620,24 +636,27 @@ namespace GTABridge.DevConsole
                     SelectSection(Section.Panels, true);
                     break;
                 case 4:
-                    SelectSection(Section.Entities, true);
+                    SelectSection(Section.Artifacts, true);
                     break;
                 case 5:
+                    SelectSection(Section.Entities, true);
+                    break;
+                case 6:
                     SelectSection(Section.Commands, true);
                     SubmitCommandLine("ping");
                     break;
-                case 6:
+                case 7:
                     SelectSection(Section.Inspector, true);
                     break;
-                case 7:
+                case 8:
                     SelectSection(Section.Errors, true);
                     break;
-                case 8:
+                case 9:
                     ToggleHelp();
                     break;
-                case 9:
+                case 10:
                     CloseHelp();
-                    _selfTestSections = 8;
+                    _selfTestSections = 9;
                     {
                         string exportPath = Path.Combine(Path.GetDirectoryName(ViewerSettings.SettingsPath) ?? Path.GetTempPath(),
                             "selftest-export.html");
@@ -655,6 +674,7 @@ namespace GTABridge.DevConsole
                         " events=" + _model.History.Count +
                         " state=" + (_model.State != null ? _model.State.GameState : "none") +
                         " panels=" + (_model.State != null && _model.State.Panels != null ? _model.State.Panels.Count : 0) +
+                        " artifacts=" + CollectArtifacts().Length +
                         " export=" + (_selfTestExport ?? "none") +
                         " ping=" + (_selfTestPing ?? "none"));
                     RequestStop();

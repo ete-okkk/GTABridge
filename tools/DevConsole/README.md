@@ -1,4 +1,4 @@
-# GTABridge DevConsole 0.3.0
+# GTABridge DevConsole 0.4.0
 
 External interactive development terminal for a running **GTABridge** session on
 **GTA Vice City 1.0 EN**. It connects to the game through a local named pipe and shows live
@@ -49,16 +49,19 @@ disables the host; `internal` starts the host without auto-launching the viewer.
 | `Esc` | Cancel mutation / close help / back to sidebar |
 | `Ctrl+K` | Jump to Comandos and focus the input |
 | `Ctrl+E` | Export the current session timeline to HTML |
+| `Ctrl+O` | Open the selected artifact or the file link in the selected event (allow-listed types only) |
 | `/` | Search in Eventos (focus text filter) |
 | `Q` / `Ctrl+Q` | Quit the viewer (the game keeps running) |
 
 Sections: **Dashboard** (session, game/player state, activity sparkline, alerts, plugins,
 metrics with per-metric sparklines), **Eventos** (filterable feed + detail), **Plugins**
 (loaded plugins, commands, metrics, recent errors), **Paneles** (read-only panels contributed
-by plugins, with title and content), **Entidades** (read-only `player` / `nearest
-ped|car|object` / `ped|car|object <handle>` inspector), **Comandos** (REPL with history,
-`Tab` completion, usage validation and non-modal confirmation for mutations), **Inspector**
-(session, state, `env`, `hooks`, `snapshot`), **Errores** (Eventos filtered to Error).
+by plugins, with title and content), **Artefactos** (crash folders found in the logs folder,
+plugin-published screenshots/files; Enter or `Ctrl+O` opens allow-listed paths), **Entidades**
+(read-only `player` / `nearest ped|car|object` / `ped|car|object <handle>` inspector),
+**Comandos** (REPL with history, `Tab` completion, usage validation and non-modal confirmation
+for mutations), **Inspector** (session, state, `env`, `hooks`, `snapshot`), **Errores**
+(Eventos filtered to Error).
 
 Only one viewer client is served at a time; closing it lets the host accept a reconnect and
 replay the recent ring. `--replay` opens a recorded archive offline in read-only mode (the
@@ -92,8 +95,11 @@ sends `confirmed:true`; the SDK still validates arguments, game state and pointe
   header/footer, keeps commands disabled, and reports malformed or unknown archive lines as
   viewer warnings without crashing.
 - `SessionExport` produces a self-contained HTML report (inline dark CSS, summary cards,
-  metrics, warnings, escaped timeline table) or plain text; every game/plugin field is
-  HTML-escaped and nothing is fetched remotely.
+  metrics, warnings, escaped timeline table, artifact links) or plain text; every game/plugin
+  field is HTML-escaped and nothing is fetched remotely. Artifact entries link to local
+  `file:///` paths (`dump.dmp`/`context.txt`/screenshots) and include the crash file list.
+- `--record`/`--replay` transcripts include the optional `hello.logDir` and the state
+  `artifacts` array, so an offline replay still shows crash folders and plugin artifacts.
 
 ## Plugin API (C# 7.3 / net48 safe)
 
@@ -111,6 +117,8 @@ public class MiMod : GTABridge.ViceCity.VCPlugin, IPlugin
             args => "activo; argumentos=" + string.Join(",", args));
         DevConsole.RegisterPanel("mimod", "status", "MiMod status",
             () => "active peds: 3\nother line");
+        DevConsole.PublishArtifact("mimod", "shot1", "screenshot", "Beach shot",
+            @"C:\shots\beach.png");
     }
 
     public void OnTick()
@@ -128,8 +136,11 @@ public class MiMod : GTABridge.ViceCity.VCPlugin, IPlugin
 viewer sends a command; returning a string yields result lines and throwing yields `ok:false`.
 
 A plugin can also contribute a read-only panel to the viewer's **Paneles** section with
-`DevConsole.RegisterPanel(scope, name, title, renderer)` (or the no-scope overload). Call it
-once, usually in the plugin constructor.
+`DevConsole.RegisterPanel(scope, name, title, renderer)` (or the no-scope overload), and
+publish screenshot/file artifact links with
+`DevConsole.PublishArtifact(scope, name, kind, label, absolutePath)` (or the no-scope
+overload; publishing the same scope/name replaces the path, max 32 artifacts, kinds such as
+`screenshot`/`crash`/`file`). Call both once or as needed in the plugin constructor/methods.
 
 The renderer runs on the game thread while the ~4 Hz state snapshot is collected, so keep it
 cheap and non-blocking. Return `\n`-separated lines; the SDK caps panels at 16, lines at 40 and
@@ -139,9 +150,10 @@ instead of disturbing the game. Duplicate or invalid names return `false` and lo
 ## Protocol and build
 
 The wire contract is UTF-8 NDJSON, protocol version 1 over
-`\\.\pipe\GTABridge.DevConsole.<pid>` (`hello`, `log`, `event`, `state`, `metric`, `command`,
-`commandResult`, `pong`). See `docs/devconsole.md` at the repository root for the full
-contract, threading rules and verification evidence.
+`\\.\pipe\GTABridge.DevConsole.<pid>` (`hello` with optional `logDir`, `log`, `event`, `state`
+with optional `panels`/`artifacts`, `metric`, `command`, `commandResult`, `pong`). See
+`docs/devconsole.md` at the repository root for the full contract, threading rules and
+verification evidence.
 
 From the repository: `dotnet build tools\DevConsole\GTABridge.DevConsole\GTABridge.DevConsole.csproj -c Release`,
 `dotnet test tools\DevConsole\GTABridge.DevConsole.Tests\GTABridge.DevConsole.Tests.csproj -c Release`,

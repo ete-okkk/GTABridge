@@ -17,9 +17,10 @@ namespace GTABridge.DevConsole.Core.Session
         public IReadOnlyList<HistoryEntry> Entries { get; set; } = Array.Empty<HistoryEntry>();
         public HistoryCounts Counts { get; set; } = new HistoryCounts();
         public IReadOnlyList<string> Warnings { get; set; } = Array.Empty<string>();
+        public IReadOnlyList<ArtifactLink> Artifacts { get; set; } = Array.Empty<ArtifactLink>();
         public string Source { get; set; } = string.Empty;
         public bool Replay { get; set; }
-        public string ViewerVersion { get; set; } = "0.3.0";
+        public string ViewerVersion { get; set; } = "0.4.0";
         public DateTimeOffset ExportedAt { get; set; } = DateTimeOffset.Now;
     }
 
@@ -109,6 +110,21 @@ namespace GTABridge.DevConsole.Core.Session
                 sb.AppendLine("Avisos (" + data.Warnings.Count + "):");
                 foreach (string warning in data.Warnings)
                     sb.AppendLine("  " + (warning ?? string.Empty));
+            }
+
+            if (data.Artifacts != null && data.Artifacts.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("Artefactos (" + data.Artifacts.Count + "):");
+                foreach (ArtifactLink artifact in data.Artifacts)
+                {
+                    if (artifact == null)
+                        continue;
+                    sb.AppendLine("  [" + artifact.Kind + "] " + artifact.DisplayLabel + " -> " + artifact.Path +
+                        (artifact.Exists ? string.Empty : " (no existe)"));
+                    if (artifact.Files != null && artifact.Files.Length > 0)
+                        sb.AppendLine("    ficheros: " + string.Join(", ", artifact.Files));
+                }
             }
 
             if (data.State != null && data.State.Panels != null && data.State.Panels.Count > 0)
@@ -254,6 +270,38 @@ namespace GTABridge.DevConsole.Core.Session
                 }
             }
 
+            if (data.Artifacts != null && data.Artifacts.Count > 0)
+            {
+                sb.Append("<h2>Artefactos (").Append(data.Artifacts.Count.ToString(CultureInfo.InvariantCulture)).Append(")</h2>\n<ul>\n");
+                foreach (ArtifactLink artifact in data.Artifacts)
+                {
+                    if (artifact == null)
+                        continue;
+                    sb.Append("<li><b>");
+                    AppendHtml(sb, artifact.Kind ?? "file");
+                    sb.Append("</b> ");
+                    if (artifact.Exists)
+                    {
+                        sb.Append("<a href=\"");
+                        AppendHtml(sb, FileUri(artifact.Path));
+                        sb.Append("\">");
+                        AppendHtml(sb, artifact.DisplayLabel);
+                        sb.Append("</a>");
+                    }
+                    else
+                    {
+                        AppendHtml(sb, artifact.DisplayLabel);
+                    }
+                    sb.Append(" <span class=\"code\">");
+                    AppendHtml(sb, artifact.Path);
+                    sb.Append("</span>");
+                    if (!artifact.Exists)
+                        sb.Append(" (no existe)");
+                    sb.Append("</li>\n");
+                }
+                sb.Append("</ul>\n");
+            }
+
             if (data.Warnings != null && data.Warnings.Count > 0)
             {
                 sb.Append("<h2>Avisos (").Append(data.Warnings.Count.ToString(CultureInfo.InvariantCulture)).Append(")</h2>\n<ul>");
@@ -333,6 +381,20 @@ namespace GTABridge.DevConsole.Core.Session
                     case '\'': sb.Append("&#39;"); break;
                     default: sb.Append(c); break;
                 }
+            }
+        }
+
+        private static string FileUri(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+                return string.Empty;
+            try
+            {
+                return new Uri(Path.GetFullPath(path)).AbsoluteUri;
+            }
+            catch (Exception)
+            {
+                return path;
             }
         }
 

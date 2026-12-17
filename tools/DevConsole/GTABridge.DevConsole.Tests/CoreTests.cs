@@ -39,6 +39,13 @@ namespace GTABridge.DevConsole.Tests
             Assert.Equal(new[] { "log", "state", "event", "metric", "command" }, hello.Capabilities);
             Assert.Equal(4, hello.StateHz);
             Assert.Equal(512, hello.RingCapacity);
+            Assert.Equal(string.Empty, hello.LogDirectory);
+
+            Assert.True(DevConsoleParser.TryParse(
+                helloLine.Substring(0, helloLine.Length - 1) + ",\"logDir\":\"C:\\\\game\\\\GTABridge\\\\logs\"}",
+                out message, out error));
+            Assert.Equal(@"C:\game\GTABridge\logs",
+                Assert.IsType<HelloMessage>(message).LogDirectory);
 
             string logLine = "{\"type\":\"log\",\"seq\":41,\"time\":\"14:32:10.120\",\"level\":\"Warn\"," +
                 "\"source\":\"Demo\",\"message\":\"Model not loaded\"}";
@@ -112,6 +119,18 @@ namespace GTABridge.DevConsole.Tests
             Assert.Equal("mymod.status", withPanels.Panels[0].Id);
             Assert.Equal("MiMod", withPanels.Panels[0].Title);
             Assert.Equal(new[] { "line one", "line two" }, withPanels.Panels[0].Lines);
+
+            string withArtifacts = stateLine.Replace("\"pluginsSummary\":{\"count\":1,\"events\":128,\"errors\":0}}",
+                "\"pluginsSummary\":{\"count\":1,\"events\":128,\"errors\":0}," +
+                "\"artifacts\":[{\"id\":\"mymod.shot\",\"kind\":\"screenshot\",\"label\":\"Beach <1>\",\"path\":\"C:\\\\shots\\\\beach.png\"}]}");
+            Assert.True(DevConsoleParser.TryParse(withArtifacts, out message, out error));
+            var withArtifactsMessage = Assert.IsType<StateMessage>(message);
+            Assert.Single(withArtifactsMessage.Artifacts);
+            Assert.Equal("mymod.shot", withArtifactsMessage.Artifacts[0].Id);
+            Assert.Equal("screenshot", withArtifactsMessage.Artifacts[0].Kind);
+            Assert.Equal("Beach <1>", withArtifactsMessage.Artifacts[0].Label);
+            Assert.Equal(@"C:\shots\beach.png", withArtifactsMessage.Artifacts[0].Path);
+            Assert.Empty(withArtifactsMessage.Panels);
 
             string emptyState = "{\"type\":\"state\",\"seq\":1,\"uptimeMs\":0,\"gameState\":\"Menu\"," +
                 "\"fps\":0,\"frameMs\":0,\"player\":null,\"world\":null,\"mission\":null," +
@@ -650,6 +669,27 @@ namespace GTABridge.DevConsole.Tests
                     Entries = history.Query(new HistoryFilter(), EventHistory.DefaultCapacity).Entries,
                     Counts = history.Counts,
                     Warnings = new[] { "record failed <x>" },
+                    Artifacts = new[]
+                    {
+                        new ArtifactLink
+                        {
+                            Kind = "screenshot",
+                            Label = "Shot <1>",
+                            Path = @"C:\shots\beach 1.png",
+                            Exists = true,
+                            Source = "plugin"
+                        },
+                        new ArtifactLink
+                        {
+                            Kind = "crash",
+                            Label = "crash-20261217-010101",
+                            Path = @"C:\logs\crash-20261217-010101",
+                            Exists = true,
+                            IsDirectory = true,
+                            Files = new[] { "context.txt", "dump.dmp" },
+                            Source = "crash"
+                        }
+                    },
                     Source = "pipe GTABridge.DevConsole.1234",
                     ExportedAt = new DateTimeOffset(2026, 12, 16, 12, 0, 0, TimeSpan.Zero)
                 };
@@ -666,9 +706,13 @@ namespace GTABridge.DevConsole.Tests
                 Assert.Contains("Paneles (1)", html);
                 Assert.Contains("mymod.status - MiMod", html);
                 Assert.Contains("panel &lt;line&gt;", html);
+                Assert.Contains("Artefactos (2)", html);
+                Assert.Contains("<a href=\"file:///", html);
+                Assert.Contains("Shot &lt;1&gt;</a>", html);
                 Assert.Contains("autonomo", html);
 
                 string text = SessionExport.RenderText(data);
+                Assert.Contains("context.txt, dump.dmp", text);
                 Assert.Contains("GTABridge DevConsole - session timeline", text);
                 Assert.Contains("Sesion: sess42", text);
                 Assert.Contains("missionStart", text);
@@ -676,6 +720,8 @@ namespace GTABridge.DevConsole.Tests
                 Assert.Contains("Metricas (1):", text);
                 Assert.Contains("Paneles (1):", text);
                 Assert.Contains("[mymod.status] MiMod", text);
+                Assert.Contains("Artefactos (2):", text);
+                Assert.Contains(@"[screenshot] Shot <1> -> C:\shots\beach 1.png", text);
 
                 string written = SessionExport.WriteHtml(htmlPath, data);
                 Assert.Equal(Path.GetFullPath(htmlPath), written);
@@ -751,6 +797,79 @@ namespace GTABridge.DevConsole.Tests
         }
 
         [Fact]
+        public void ArtifactScannerFindsCrashesFiltersExtensionsAndExtractsPaths()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "gtabridge-artifacts-test-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string logs = Path.Combine(root, "logs");
+                string oldCrash = Path.Combine(logs, "crash-20261217-010101");
+                string newCrash = Path.Combine(logs, "crash-20261217-020202");
+                Directory.CreateDirectory(oldCrash);
+                Directory.CreateDirectory(newCrash);
+                File.WriteAllText(Path.Combine(oldCrash, "context.txt"), "old");
+                File.WriteAllText(Path.Combine(newCrash, "context.txt"), "new");
+                File.WriteAllText(Path.Combine(newCrash, "dump.dmp"), "dump");
+                Directory.SetLastWriteTimeUtc(oldCrash, new DateTime(2026, 12, 17, 1, 1, 1, DateTimeKind.Utc));
+                Directory.SetLastWriteTimeUtc(newCrash, new DateTime(2026, 12, 17, 2, 2, 2, DateTimeKind.Utc));
+
+                ArtifactLink[] crashes = ArtifactScanner.FindCrashLinks(logs);
+                Assert.Equal(2, crashes.Length);
+                Assert.Equal("crash-20261217-020202", crashes[0].Id);
+                Assert.Equal("crash", crashes[0].Kind);
+                Assert.True(crashes[0].Exists);
+                Assert.True(crashes[0].IsDirectory);
+                Assert.Equal(new[] { "context.txt", "dump.dmp" }, crashes[0].Files);
+                Assert.Equal("crash-20261217-010101", crashes[1].Id);
+                Assert.Empty(ArtifactScanner.FindCrashLinks(Path.Combine(root, "missing")));
+                Assert.Empty(ArtifactScanner.FindCrashLinks(null));
+
+                string shot = Path.Combine(root, "beach shot.png");
+                string cmd = Path.Combine(root, "payload.cmd");
+                File.WriteAllText(shot, "png");
+                File.WriteAllText(cmd, "@echo off");
+                Assert.True(ArtifactScanner.IsAllowedExtension(shot));
+                Assert.False(ArtifactScanner.IsAllowedExtension(cmd));
+                Assert.True(ArtifactScanner.IsOpenAllowed(shot));
+                Assert.True(ArtifactScanner.IsOpenAllowed(newCrash));
+                Assert.False(ArtifactScanner.IsOpenAllowed(cmd));
+                Assert.False(ArtifactScanner.IsOpenAllowed(Path.Combine(root, "missing.png")));
+                Assert.False(ArtifactScanner.IsOpenAllowed("relative.png"));
+
+                var entry = new HistoryEntry
+                {
+                    Kind = HistoryEntryKind.Log,
+                    Message = @"Saved " + shot + @", see ""C:\logs\context.txt""",
+                    Detail = @"dup C:\shots\beach 1.png and " + shot
+                };
+                string[] links = ArtifactScanner.ExtractPathLinks(entry);
+                Assert.Contains(shot, links);
+                Assert.Contains(@"C:\logs\context.txt", links);
+                Assert.Contains(@"C:\shots\beach 1.png", links);
+                Assert.Equal(links.Length, links.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+                Assert.Empty(ArtifactScanner.ExtractPathLinks((HistoryEntry)null));
+
+                var state = new StateMessage(3)
+                {
+                    Artifacts = new List<ArtifactInfo>
+                    {
+                        new ArtifactInfo { Id = "probe.shot", Kind = "screenshot", Label = "Beach", Path = shot }
+                    }
+                };
+                ArtifactLink[] collected = ArtifactScanner.Collect(state, logs);
+                Assert.Equal(3, collected.Length);
+                ArtifactLink pluginLink = collected.First(l => l.Id == "probe.shot");
+                Assert.True(pluginLink.Exists);
+                Assert.Equal("screenshot", pluginLink.Kind);
+                Assert.True(pluginLink.SizeBytes > 0);
+            }
+            finally
+            {
+                try { if (Directory.Exists(root)) Directory.Delete(root, true); } catch { }
+            }
+        }
+
+        [Fact]
         public void CatalogListsLocalCommandsAndCompletesMacroNames()
         {
             string help = CommandCatalog.FormatHelp();
@@ -759,7 +878,11 @@ namespace GTABridge.DevConsole.Tests
             Assert.Contains("run <nombre>", help);
             Assert.True(CommandCatalog.Find("export").LocalOnly);
             Assert.False(CommandCatalog.IsMutation("export"));
+            Assert.True(CommandCatalog.Find("open").LocalOnly);
+            Assert.True(CommandCatalog.Find("artifacts").LocalOnly);
             Assert.Contains("run", CommandCatalog.Complete("ru"));
+            Assert.Equal(new[] { "artifacts" },
+                CommandCatalog.Complete("art"));
             Assert.Equal(new[] { "status" },
                 CommandCatalog.Complete("run st", null, new[] { "status" }));
             Assert.Equal("run status ", CommandCatalog.ApplyCompletion("run st", null, 0, new[] { "status" }));

@@ -22,23 +22,28 @@
   `GTABridge.Designer-<version>` folder. Adds the **DevConsole** button (toolbar + Game tab):
   finds/launches the external viewer for the selected/running game (`--pid` when open) and
   shows a clear install hint when missing (9 `DevConsoleLauncherTests`). 181/181 Studio tests.
-- **DevConsole 0.3.0 implemented and verified in game (2026-12-16): Phases 1-5 closed and
-  most Phase 6 backlog items done.** External interactive terminal tool: game-side
-  host/protocol/queues/commands/panels in `GTABridge/Base/DevConsole*.cs` (net48/x86, zero new
-  NuGet packages), viewer in `tools/DevConsole/` (Core + Terminal.Gui 2.6.0, net10.0 x64
-  self-contained 35.9 MB zip). 0.2.0 added recording (`--record`), offline replay (`--replay`),
-  HTML/text timeline export (`export`, Ctrl+E), persistent macros, metric sparklines and fixed
-  pipe normalization (`\\.\pipe\GTABridge.DevConsole.<pid>`). 0.3.0 adds plugin-contributed
-  read-only panels (`DevConsole.RegisterPanel`, state `panels`, viewer Paneles section) and
-  local multi-instance selection (`--list` + `--pid`/`--pipe`, `PipeDiscovery` parsing fixed).
-  Evidence: `gtabridge-2026-12-16_234224.log` (temporary `DevConsolePanelProbe.cs` with
-  `panelprobe.status`, removed afterwards; `hooks: 11 | plugins: 1`, host/connect/disconnect,
-  `--list` pid 12804, live selftest `sections=8 mode=live events=11 state=Running panels=1
-  export=ok ping=ok`, replay `mode=replay ... panels=1 export=ok ping=none`, 54-line archive
-  with panel lines), earlier `gtabridge-2026-12-16_230701.log` (record/replay/export) and
-  `gtabridge-2026-12-16_222635.log` (autotest commands=14, live Dashboard); 421 SDK tests
-  (15 DevConsoleTests), 18 Core tests, 181 Studio tests. Deliverables:
-  `artifacts/GTABridge.DevConsole-0.3.0.zip` and `artifacts/GTABridge.Studio-0.4.2.zip`
+- **DevConsole 0.4.0 implemented and verified in game (2026-12-17): Phases 1-5 closed and
+  almost all Phase 6 backlog done (only `eval` and remote attach remain).** External interactive
+  terminal tool: game-side host/protocol/queues/commands/panels/artifacts in
+  `GTABridge/Base/DevConsole*.cs` (net48/x86, zero new NuGet packages), viewer in
+  `tools/DevConsole/` (Core + Terminal.Gui 2.6.0, net10.0 x64 self-contained 35.9 MB zip).
+  0.2.0 added recording (`--record`), offline replay (`--replay`), HTML/text export, persistent
+  macros, metric sparklines and fixed pipe normalization. 0.3.0 added plugin panels and local
+  multi-instance selection (`--list`, `--pid`/`--pipe`). 0.4.0 adds artifact links:
+  `DevConsole.PublishArtifact(scope, name, kind, label, absolutePath)` (bounded 32, latest-wins),
+  optional `hello.logDir`, state `artifacts`, crash `crash-*` scanning, viewer **Artefactos**
+  section (9 sections), timeline path links + `Ctrl+O`, local `artifacts`/`open` commands with
+  allow-listed extensions (no exe/scripts) and HTML `file:///` links in exports.
+  Evidence: `gtabridge-2026-12-17_085952.log` (temporary `DevConsoleArtifactProbe.cs` publishing
+  `artifactprobe.shot`/`artifactprobe.status` and temporary `crash-20261217-000001`, removed
+  afterwards; `plugins: 1`, host/connect/disconnect, live selftest `sections=9 mode=live
+  events=11 state=Running panels=1 artifacts=11 export=ok ping=ok`, replay `mode=replay ...
+  panels=1 artifacts=11 export=ok ping=none`, 58-line archive with hello.logDir/panels/artifacts),
+  earlier `gtabridge-2026-12-16_234224.log` (panels/multi-instance),
+  `gtabridge-2026-12-16_230701.log` (record/replay/export) and
+  `gtabridge-2026-12-16_222635.log` (autotest commands=14, live Dashboard); 422 SDK tests
+  (16 DevConsoleTests), 19 Core tests, 181 Studio tests. Deliverables:
+  `artifacts/GTABridge.DevConsole-0.4.0.zip` and `artifacts/GTABridge.Studio-0.4.2.zip`
   (+ `Documents\GTABridge-Setup` copies), `pack-console.ps1`, `docs/devconsole.md`,
   `tools/DevConsole/README.md`.
 - SDK **1.6.0** in the tree; last published release **1.0.5** (the 1.6.0 packages are in
@@ -150,17 +155,18 @@
       `CarTurretProbe` plugin (F8 arm/disarm, F9 report) stays outside the repo in
       `C:\Users\ete\Documents\GTABridge\CarTurretProbe`; no CarTurret API is shipped.
 
-**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.3.0 is
-implemented and verified in game on 2026-12-16 (Phases 1-5 plus recording/replay, export,
-macros, metric sparklines, plugin panels, local multi-instance selection and the Studio
-DevConsole button; the remaining Phase 6 backlog is listed in its section below). The main implementation tasks are the wrapper/easy-layer gaps
+**Next agent:** Phase 11 is closed (11.1-11.5) and the external DevConsole 0.4.0 is
+implemented and verified in game on 2026-12-17 (Phases 1-5 plus recording/replay, export with
+artifact links, macros, metric sparklines, plugin panels, local multi-instance selection,
+crash/screenshot artifacts and the Studio DevConsole button; only `eval` and remote attach
+remain in the Phase 6 backlog listed below). The main implementation tasks are the wrapper/easy-layer gaps
 below, in this order; section 5 (P3, publication and maintenance) stays open in parallel.
 
-## GTABridge DevConsole - live external development terminal (implemented 2026-12-16, v0.3.0)
+## GTABridge DevConsole - live external development terminal (implemented 2026-12-16/17, v0.4.0)
 
-> **Status:** **Phases 1-5 and the practical Phase 6 items implemented and verified in game
-> (2026-12-16), version 0.3.0.** Remaining backlog: `eval` (needs explicit sandbox/opt-in
-> design), remote attach across machines and screenshot/crash timeline links.
+> **Status:** **Phases 1-5 and almost all Phase 6 items implemented and verified in game
+> (2026-12-17), version 0.4.0.** Remaining backlog: `eval` (needs explicit sandbox/opt-in
+> design) and remote attach across machines (needs authenticated transport design).
 > **Priority: P1 (closed).** This is the single source of truth for the external DevConsole:
 > a terminal development tool attached to a running GTABridge session, not a passive log tail.
 > Terminal.Gui lives **only in the external process** (net10.0 x64, published self-contained);
@@ -171,9 +177,10 @@ below, in this order; section 5 (P3, publication and maintenance) stays open in 
 > `DevConsoleState.cs`, `DevConsoleQueue.cs`, `DevConsoleHost.cs` (runtime, pipe writer,
 > launcher, autotest, public `DevConsole` API) and `DevConsoleCommands.cs` (builtins);
 > viewer in `tools/DevConsole/GTABridge.DevConsole.Core` (including `Session/SessionArchive.cs`,
-> `Session/SessionExport.cs`, `Session/MetricSampler.cs`, `Commands/CommandMacros.cs`),
-> `GTABridge/Base/DevConsolePanels.cs` (plugin panels) and
-> `GTABridge.DevConsole` (Terminal.Gui 2.6.0, Paneles section); tests in
+> `Session/SessionExport.cs`, `Session/MetricSampler.cs`, `Commands/CommandMacros.cs`,
+> `Session/ArtifactScanner.cs`),
+> `GTABridge/Base/DevConsolePanels.cs` (plugin panels), `DevConsoleArtifacts.cs` (artifact links)
+> and `GTABridge.DevConsole` (Terminal.Gui 2.6.0, Paneles/Artefactos sections); tests in
 > `tools/DevConsole/GTABridge.DevConsole.Tests`; packaging `pack-console.ps1`, release/CI
 > hooks, `docs/devconsole.md` and `tools/DevConsole/README.md`. State carries a `commands`
 > array (builtins + plugin commands) for completion. Single active viewer per session: the
@@ -182,16 +189,17 @@ below, in this order; section 5 (P3, publication and maintenance) stays open in 
 > `GTABridge.DevConsole.<pid>` after stripping only `\\.\pipe\`), and added the Studio
 > **DevConsole** button (0.4.2); 0.3.0 adds plugin panels (`DevConsole.RegisterPanel`, state
 > `panels`, viewer Paneles section) and local multi-instance selection (`--list`, `--pid`/`--pipe`).
-> **Evidence:** `gtabridge-2026-12-16_234224.log` (`host started pipe=GTABridge.DevConsole.12804`,
-> temporary panel probe `plugins: 1`, viewer connected/disconnected, live selftest
-> `sections=8 mode=live ... panels=1 export=ok ping=ok`, replay `mode=replay ... panels=1
-> export=ok ping=none`, 54-line archive with `panelprobe.status` lines),
+> **Evidence:** `gtabridge-2026-12-17_085952.log` (`host started pipe=GTABridge.DevConsole.11568`,
+> temporary artifact probe `plugins: 1`, viewer connected/disconnected, live selftest
+> `sections=9 mode=live events=11 state=Running panels=1 artifacts=11 export=ok ping=ok`, replay
+> `mode=replay ... panels=1 artifacts=11 export=ok ping=none`, 58-line archive with `hello.logDir`
+> and panel/artifact payloads), `gtabridge-2026-12-16_234224.log` (panels + `--list` pid 12804),
 > `gtabridge-2026-12-16_230701.log` (record/replay/export), `gtabridge-2026-12-16_222635.log`
-> (`autotest PASS ... commands=14`, live Dashboard, `logs/devconsole-selftest.txt`), 421 SDK tests
-> (15 `DevConsoleTests`) + 18 Core tests + 181 Studio tests green, Release `-warnaserror`
+> (`autotest PASS ... commands=14`, live Dashboard, `logs/devconsole-selftest.txt`), 422 SDK tests
+> (16 `DevConsoleTests`) + 19 Core tests + 181 Studio tests green, Release `-warnaserror`
 > green for SDK, viewer and Studio, `tools/Generator --check` up to date, deliverables
-> `artifacts/GTABridge.DevConsole-0.3.0.zip` (35.9 MB, SHA-256
-> `074F3A642BDA24C53EA3C11FD254A3BE50C3A5C8D8A0B4CBBBE90FC51F275151`) and
+> `artifacts/GTABridge.DevConsole-0.4.0.zip` (35.9 MB, SHA-256
+> `F41BF2FF88EBA84505C6BE5F9AA96940E3163F3948572763015592F459FF00B6`) and
 > `artifacts/GTABridge.Studio-0.4.2.zip` (SHA-256
 > `CD32DB3DC16D78088655366BB23237A05315162F7F72BB1C1A94C2053EEA1A23`).
 
@@ -300,7 +308,7 @@ Minimum sections and behavior:
   `*.net.dll`, so this folder is inert until launched). `pack-console.ps1` publishes a
   `GTABridge.DevConsole-<version>.zip`; add it to the release/Setup deliverables and update
   `Documents\GTABridge-Setup\README.txt` (new deliverable folder entry, verify `FileVersion` and
-  SHA-256 like Studio/Designer). The external tool has its own version `0.3.0`, independent of the
+  SHA-256 like Studio/Designer). The external tool has its own version `0.4.0`, independent of the
   SDK version, and shake-hands protocol `1`.
 - Do **not** use `SourceCompiler` or arbitrary `eval` in Phases 1-4. `eval`/REPL is a separate
   Phase 6 backlog item requiring explicit safety review and a sandbox/opt-in design.
@@ -514,7 +522,7 @@ Deliverables:
 **Acceptance:** all tests/builds `-warnaserror` green; zip deployable on a clean machine without
 the repo; docs exact; in-game evidence for each mode; fallback verified; deliverables refreshed.
 
-#### Phase 6 - Optional backlog after the core is closed (0.3.0 done 2026-12-16)
+#### Phase 6 - Optional backlog after the core is closed (0.4.0 done 2026-12-17)
 
 - [x] Record/replay sessions: `--record <archive>` (raw NDJSON wire transcript) and offline
       `--replay <archive>` read-only viewer mode with warnings for malformed lines.
@@ -531,11 +539,16 @@ the repo; docs exact; in-game evidence for each mode; fallback verified; deliver
       HTML/text export support; verified in game with temporary `DevConsolePanelProbe.cs`.
 - [x] Multiple local game instances: `--list` enumerates live pipes, `--pid`/`--pipe` select one;
       `PipeDiscovery`/client keep `GTABridge.DevConsole.<pid>` (fixed in 0.3.0).
+- [x] Screenshot/crash timeline links: `DevConsole.PublishArtifact(scope, name, kind, label,
+      absolutePath)` (state `artifacts`, bounded 32/latest-wins), optional `hello.logDir`,
+      crash `crash-*` scanning, viewer **Artefactos** section (9th section), timeline path
+      extraction + `Ctrl+O`, local `artifacts`/`open [indice|ruta]` with allow-listed extensions
+      (directories/images/docs/log/dump/zip only; exe/bat/cmd/ps1 rejected) and HTML `file:///`
+      links in exports; verified in game (`gtabridge-2026-12-17_085952.log`).
 - [ ] `eval` REPL / C# snippet execution: only with explicit sandbox/opt-in design, out-of-process
       Roslyn or existing `SourceCompiler` policy, timeout and clear security warning; not part of
       the core acceptance (intentionally not started).
-- [ ] Remote/Attach across machines (needs authenticated transport design) and screenshot/crash
-      timeline links.
+- [ ] Remote/Attach across machines (needs authenticated transport design).
 
 ### Verification matrix for an implementing agent
 

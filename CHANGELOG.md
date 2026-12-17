@@ -7,6 +7,26 @@ The project uses semantic versioning for the packages (`GTABridge.VC`).
 
 ### Added
 
+- **GTABridge DevConsole 0.4.0 (artifact links: crash folders, screenshots and timeline links, 2026-12-17).**
+  SDK: `DevConsole.PublishArtifact(scope, name, kind, label, absolutePath)` (no-scope overload)
+  publishes screenshot/file links (max 32, same scope/name latest wins, absolute single-line
+  path <=512 chars, kind `[A-Za-z0-9_-]`); state gains optional `artifacts`
+  (`id`/`kind`/`label`/`path`); hello gains optional `logDir` (Diagnostics.LogFile folder).
+  Viewer: new **Artefactos** section (9 sections) listing crash `crash-*` folders under
+  `hello.logDir` (up to 32, with files) and plugin artifacts; detail shows kind/id/path/exists/
+  size/modified; `Enter`/`Ctrl+O`/local `open [indice|ruta]` opens only directories and
+  allow-listed image/doc/log/dump/archive extensions (exe/bat/cmd/ps1 rejected); local
+  `artifacts` lists with indices; Eventos/Errores detail extracts existing local file paths
+  from the selected entry and `Ctrl+O` opens the first; HTML/text exports add an Artefactos
+  section (HTML `file:///` links + crash file list). Selftest reports `sections=9 ...
+  artifacts=N`. Tests: 422 SDK (16 `DevConsoleTests`) + 19 Core + 181 Studio. Evidence:
+  `gtabridge-2026-12-17_085952.log` (temporary `DevConsoleArtifactProbe.cs` publishing
+  `artifactprobe.shot`/`artifactprobe.status` and temporary `crash-20261217-000001`, removed
+  afterwards; live selftest `sections=9 ... panels=1 artifacts=11 export=ok ping=ok`, replay
+  `mode=replay ... panels=1 artifacts=11 export=ok ping=none`, 58-line archive). Deliverable:
+  `artifacts/GTABridge.DevConsole-0.4.0.zip` (35.9 MB, SHA-256
+  `F41BF2FF88EBA84505C6BE5F9AA96940E3163F3948572763015592F459FF00B6`). `eval` and remote
+  cross-machine attach remain backlog.
 - **GTABridge DevConsole 0.3.0 (plugin panels and multiple local instances, 2026-12-16).**
   SDK: `DevConsole.RegisterPanel(scope, name, title, Func<string>)` (and no-scope overload)
   registers read-only panels rendered on the game thread in the ~4 Hz state snapshot; bounded

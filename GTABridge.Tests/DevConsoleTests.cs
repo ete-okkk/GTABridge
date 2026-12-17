@@ -494,6 +494,55 @@ namespace GTABridge.Tests
         }
 
         [Fact]
+        public void ArtifactRegistryPublishesLatestBoundedPathsAndStateEncodesThem()
+        {
+            DevConsoleArtifactRegistry.Clear();
+            try
+            {
+                Assert.True(DevConsole.PublishArtifact("probe", "shot", "screenshot", "Beach <1>",
+                    @"C:\shots\beach.png"));
+                Assert.True(DevConsole.PublishArtifact("probe", "shot", "screenshot", "Beach <2>",
+                    @"C:\shots\beach2.png"));
+                Assert.False(DevConsole.PublishArtifact("probe", "rel", "file", "Rel", @"relative\a.txt"));
+                Assert.False(DevConsole.PublishArtifact("probe", "bad", "bad kind", "x", @"C:\a.txt"));
+                Assert.False(DevConsole.PublishArtifact("probe", "empty", "file", "x", ""));
+                Assert.False(DevConsole.PublishArtifact("probe", "newline", "file", "x", "C:\\a\nb"));
+                Assert.True(DevConsole.PublishArtifact(null, "file1", "file", "Context",
+                    @"C:\logs\context.txt"));
+
+                DevConsoleArtifactState[] artifacts = DevConsoleArtifactRegistry.Snapshot();
+                Assert.Equal(2, artifacts.Length);
+                Assert.Equal("file1", artifacts[0].Id);
+                Assert.Equal("file", artifacts[0].Kind);
+                Assert.Equal("Context", artifacts[0].Label);
+                Assert.Equal(@"C:\logs\context.txt", artifacts[0].Path);
+                Assert.Equal("probe.shot", artifacts[1].Id);
+                Assert.Equal("screenshot", artifacts[1].Kind);
+                Assert.Equal("Beach <2>", artifacts[1].Label);
+                Assert.Equal(@"C:\shots\beach2.png", artifacts[1].Path);
+
+                string state = DevConsoleProtocol.EncodeState(11, new DevConsoleStateSnapshot
+                {
+                    GameState = "Running",
+                    Plugins = new DevConsolePluginState[0],
+                    Artifacts = artifacts
+                });
+                Assert.Contains("\"artifacts\":[{\"id\":\"file1\",\"kind\":\"file\",\"label\":\"Context\"", state);
+                Assert.Contains("{\"id\":\"probe.shot\",\"kind\":\"screenshot\",\"label\":\"Beach <2>\",\"path\":", state);
+                Assert.Contains("\"artifacts\":[]", DevConsoleProtocol.EncodeState(12, new DevConsoleStateSnapshot()));
+
+                string hello = DevConsoleProtocol.EncodeHello("s1", 1, "1.6.0", "VC 1.0 EN",
+                    "2026-12-16T10:00:00.000Z", 4, 512, @"C:\game\GTABridge\logs");
+                Assert.Contains("\"logDir\":\"", hello);
+                Assert.Contains("GTABridge", hello);
+            }
+            finally
+            {
+                DevConsoleArtifactRegistry.Clear();
+            }
+        }
+
+        [Fact]
         public void HostNormalizesWindowsPipePathWithoutLosingProtocolPrefix()
         {
             string full = DevConsoleProtocol.PipeNameFor(Process.GetCurrentProcess().Id);
